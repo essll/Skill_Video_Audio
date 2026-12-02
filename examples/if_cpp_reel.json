@@ -1,0 +1,67 @@
+{
+  "title": "if en C++",
+  "aspect_ratio": "9:16",
+  "fps": 30,
+  "target_lufs": -14.0,
+  "voice": {
+    "engine": "sapi",
+    "rate": 0,
+    "voice_name": "Helena",
+    "pitch_factor": 0.94
+  },
+  "music": {
+    "path": "",
+    "volume": 0.15
+  },
+  "burn_subtitles": false,
+  "scenes": [
+    {
+      "title": "if en C++",
+      "text": "Tomar decisiones en tu código",
+      "narration": "Hoy vas a aprender a tomar decisiones en C++ con la sentencia if. Es una de las herramientas más importantes de cualquier programa.",
+      "duration": 3.0,
+      "bg_color": "#0F172A",
+      "text_color": "#F8FAFC"
+    },
+    {
+      "title": "Sintaxis básica",
+      "text": "#include <iostream>\nusing namespace std;\n\nif (condición) {\n    // código\n}",
+      "narration": "La sintaxis es simple. Escribes la palabra if, luego una condición entre paréntesis, y después el bloque de código entre llaves. Si la condición es verdadera, el bloque se ejecuta.",
+      "duration": 3.0,
+      "bg_color": "#1E293B",
+      "text_color": "#38BDF8"
+    },
+    {
+      "title": "Ejemplo",
+      "text": "int edad = 18;\n\nif (edad >= 18) {\n    cout << \"Mayor de edad\";\n}",
+      "narration": "Veamos un ejemplo. Declaramos una variable edad con el valor dieciocho. Como la condición se cumple, el programa imprime: Mayor de edad.",
+      "duration": 3.0,
+      "bg_color": "#0F172A",
+      "text_color": "#A7F3D0"
+    },
+    {
+      "title": "else y else if",
+      "text": "if (nota >= 90) {\n    cout << \"Excelente\";\n} else if (nota >= 60) {\n    cout << \"Aprobado\";\n} else {\n    cout << \"Reprobado\";\n}",
+      "narration": "Con else if y else puedes agregar alternativas. Si la primera condición no se cumple, el programa revisa la siguiente. Si ninguna se cumple, ejecuta el bloque else.",
+      "duration": 3.0,
+      "bg_color": "#1E293B",
+      "text_color": "#FDE68A"
+    },
+    {
+      "title": "Nota importante",
+      "text": "using namespace std;\n\nEs cómodo en ejemplos cortos.\nEn proyectos reales,\nusa std::cout.",
+      "narration": "Usar using namespace std es cómodo en ejemplos cortos, pero en proyectos grandes puede causar conflictos de nombres. Por eso conviene escribir std::cout de forma explícita.",
+      "duration": 3.0,
+      "bg_color": "#0F172A",
+      "text_color": "#FCA5A5"
+    },
+    {
+      "title": "Práctica",
+      "text": "Escribe tus propios if\ny sigue el canal",
+      "narration": "Ahora te toca a ti. Escribe tus propios ejemplos con if, y sigue el canal para más tutoriales de programación.",
+      "duration": 3.0,
+      "bg_color": "#1E293B",
+      "text_color": "#F8FAFC"
+    }
+  ]
+}

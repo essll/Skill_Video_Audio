@@ -101,6 +101,42 @@ class TestProduceVideo(unittest.TestCase):
             self.assertFalse(err["ok"])
             self.assertEqual(err["error"]["kind"], "FileExistsError")
 
+    @unittest.skipUnless(shutil.which("ffmpeg"), "ffmpeg required")
+    def test_shift_pitch_wav_preserves_duration(self) -> None:
+        scripts_dir = str(ROOT / "scripts")
+        if scripts_dir not in sys.path:
+            sys.path.insert(0, scripts_dir)
+        import produce_video
+
+        ffmpeg_bin = shutil.which("ffmpeg")
+        assert ffmpeg_bin is not None
+        with tempfile.TemporaryDirectory() as td:
+            td_path = Path(td)
+            src_wav = td_path / "in.wav"
+            dst_wav = td_path / "out.wav"
+            in_dur = produce_video.write_silence_wav(src_wav, 1.0, sample_rate=22050)
+            out_dur = produce_video.shift_pitch_wav(src_wav, dst_wav, 0.94, ffmpeg_bin)
+            self.assertTrue(dst_wav.exists())
+            self.assertAlmostEqual(out_dur, in_dur, delta=in_dur * 0.05)
+
+    def test_shift_pitch_wav_invalid_factor(self) -> None:
+        scripts_dir = str(ROOT / "scripts")
+        if scripts_dir not in sys.path:
+            sys.path.insert(0, scripts_dir)
+        import produce_video
+
+        with tempfile.TemporaryDirectory() as td:
+            td_path = Path(td)
+            src_wav = td_path / "in.wav"
+            dst_wav = td_path / "out.wav"
+            produce_video.write_silence_wav(src_wav, 0.5, sample_rate=22050)
+            with self.assertRaises(ValueError):
+                produce_video.shift_pitch_wav(src_wav, dst_wav, 0.0, "ffmpeg")
+            with self.assertRaises(ValueError):
+                produce_video.shift_pitch_wav(src_wav, dst_wav, -0.5, "ffmpeg")
+            with self.assertRaises(ValueError):
+                produce_video.shift_pitch_wav(src_wav, dst_wav, 3.0, "ffmpeg")
+
 
 if __name__ == "__main__":
     unittest.main()

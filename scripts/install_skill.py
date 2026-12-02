@@ -20,6 +20,7 @@ PORTABLE_ITEMS = [
     "SKILL.md",
     "SKILL.es.md",
     "README.md",
+    "plantilla.md",
     "video",
     "audio",
     "video-editing",

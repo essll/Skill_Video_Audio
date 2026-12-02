@@ -83,6 +83,43 @@ def get_wav_duration(path: Path) -> float:
         return frames / float(rate) if rate else 0.0
 
 
+def get_wav_rate(path: Path) -> int:
+    """Read the sample rate of a WAV file."""
+    with wave.open(str(path), "rb") as wf:
+        return int(wf.getframerate())
+
+
+def shift_pitch_wav(src: Path, dst: Path, factor: float, ffmpeg_bin: str) -> float:
+    """Lower or raise pitch by `factor` while keeping the original duration.
+
+    Uses asetrate (changes pitch and speed together) followed by atempo to restore
+    the original timing. factor < 1.0 lowers the pitch; factor > 1.0 raises it.
+    Note: this is a simple resampling shift; it also moves formants, so the result
+    is only an approximation of a different voice.
+    """
+    if factor <= 0:
+        raise ValueError("pitch_factor must be greater than 0")
+    rate = get_wav_rate(src)
+    tempo = 1.0 / factor
+    if not (0.5 <= tempo <= 2.0):
+        raise ValueError(f"pitch_factor {factor} requires atempo {tempo:.3f}, outside 0.5-2.0")
+    run_cmd(
+        [
+            ffmpeg_bin,
+            "-y",
+            "-i",
+            str(src),
+            "-af",
+            f"asetrate={rate}*{factor:.5f},aresample={rate},atempo={tempo:.5f}",
+            "-ac",
+            "1",
+            str(dst),
+        ],
+        timeout=120,
+    )
+    return get_wav_duration(dst)
+
+
 def synthesize_sapi_wav(
     text: str,
     out_wav: Path,
@@ -253,7 +290,7 @@ def render_scene_clip(
         filters.append(
             f"drawtext={font_opt}textfile='{escape_ffmpeg_filter_path(title_file)}':"
             f"fontcolor=0x{text_color}:fontsize={title_size}:"
-            f"x=(w-text_w)/2:y=(h*0.36)-text_h/2"
+            f"x=(w-text_w)/2:y=(h*0.24)-text_h/2"
         )
 
     if body:
@@ -263,7 +300,7 @@ def render_scene_clip(
         filters.append(
             f"drawtext={font_opt}textfile='{escape_ffmpeg_filter_path(body_file)}':"
             f"fontcolor=0x{text_color}:fontsize={body_size}:"
-            f"x=(w-text_w)/2:y=(h*0.50)-text_h/2"
+            f"x=(w-text_w)/2:y=h*0.38"
         )
 
     cmd = [
@@ -319,6 +356,8 @@ def produce_video(
     voice_engine = str(voice_cfg.get("engine", "sapi" if sys.platform == "win32" else "none"))
     voice_rate = int(voice_cfg.get("rate", 0))
     voice_name = str(voice_cfg.get("voice_name", ""))
+    # Optional pitch shift factor (default 1.0 = no shift; <1.0 lowers pitch, >1.0 raises it)
+    pitch_factor = float(voice_cfg.get("pitch_factor", 1.0))
 
     music_cfg = project.get("music", {}) if isinstance(project.get("music"), dict) else {}
     music_path_str = str(music_cfg.get("path", "")).strip()
@@ -365,6 +404,10 @@ def produce_video(
                     tts_dur = synthesize_sapi_wav(
                         narration, raw_wav, rate=voice_rate, voice_name=voice_name, tmp_dir=tmp_dir
                     )
+                    if pitch_factor != 1.0:
+                        shifted_wav = tmp_dir / f"scene_{idx:03d}_shifted.wav"
+                        tts_dur = shift_pitch_wav(raw_wav, shifted_wav, pitch_factor, ffmpeg_bin)
+                        raw_wav = shifted_wav
                     dur = max(min_dur, tts_dur + 0.3)
                     # Standardize to 48kHz stereo and pad to exact scene duration
                     run_cmd(

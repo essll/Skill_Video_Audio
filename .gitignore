@@ -5,3 +5,5 @@ Documentation_Proyect/
 *.mp4
 *.srt
 *_contact.png
+
+out/
