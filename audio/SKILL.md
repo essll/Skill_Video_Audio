@@ -78,3 +78,35 @@ Unified sub-skill for measuring, transcribing, cleaning, synthesizing, scoring, 
   - Pipe JSON requests to `audio-production run - --json` or `media-analysis run - --json` using UTF-8 files: `Get-Content -Raw request.json | audio-production run - --json`.
   - Set model/binary environment variables in PowerShell with `$env:VOICE_ENHANCE_DFN_MODEL = "C:\path\to\DeepFilterNet3_onnx.tar.gz"`, `$env:SOUND_DESIGN_ACESTEP_CHECKPOINTS = "..."`, etc.
   - Use `--chunk-seconds` / `--block-seconds` on long recordings so interrupted Windows runs resume cleanly from cache.
+
+## Additional & Companion Audio Tools
+
+### `model_600-main` — OBS Studio Broadcast Auto-Mix Plugins
+- **What it is**: Five C++20/Qt OBS Studio audio filter plugins (`[01] VOCAL MASTER`, `[02] COLLAB RIDER`, `[03] GAME IMPACT`, `[04] BGM POCKET`, `[05] STREAM DIRECTOR`) that share one OS shared-memory bus for zero-routing live auto-mixing and BS.1770-4 loudness control.
+- **When to use**: Live streaming or OBS recording setups needing automatic mic/call/game/music ducking, vocal chain processing, and optional multilingual voice commands (SAPI on Windows, bundled `whisper.cpp` on macOS).
+- **When NOT to use**: Offline file-based post-production, batch mastering, or headless CLI pipelines (use `audio-production` or `ffmpeg-skill` instead).
+- **Key entry points**: Native build via `CMakeLists.txt` / `build_win.ps1`; installs `model600.dll` (Windows `obs-plugins/64bit/`) or `model600.plugin` (macOS).
+- **Inputs / Outputs**: Real-time OBS audio source streams -> processed OBS audio bus and master meters.
+- **Caveats**: MIT license; requires OBS Studio 31+ (macOS 12+ Universal 2 or 64-bit Windows); Windows binaries are unsigned; Linux voice director requires `-DMODEL600_VOICE_WHISPER=ON`.
+
+### `sw-audio-main` — SEVENTHWELL C++17 Audio Plugin Suite (CLAP / VST3 / AU)
+- **What it is**: Open-source C++17 DSP library and 130+ audio plugins (132 built in v0.16.0: channel strips, EQs, saturators, dynamics, reverbs, delays, modulation, stereo, vocal tuning, restoration, metering) built natively for CLAP and wrapped to VST3/AU via `clap-wrapper`.
+- **When to use**: Building, testing, or integrating native DAW audio plugins or reusable framework-free C++17 DSP modules (`core/include/sw/`).
+- **When NOT to use**: Quick command-line audio mixing, loudness normalization, or speech transcription without a DAW/C++ toolchain.
+- **Key entry points**: `CMakeLists.txt` (native C++17 build), `build_tests.sh`, DSP headers in `core/include/sw/`, design specs in `docs/spec/SW_AUDIO_spec_v1.0.md`.
+- **Inputs / Outputs**: Real-time DAW audio buffers & normalized parameters -> processed audio streams and compiled `.clap`/`.vst3`/`.component` binaries.
+- **Caveats**: MIT / Apache-2.0 (`NOTICE.md`); custom plugin GUIs are not yet shipped (operated via host generic parameter UI); some restoration/convolution plugins have higher latency or CPU requirements (e.g., 512+ sample buffer recommended).
+
+### `voicebooth-main` — Vocal Cover DAW (Beta)
+- **What it is**: Lightweight C++/JUCE vocal recording DAW designed specifically for song covers ("utattemita"), featuring off-vocal sync, real-time pitch visualization, take comparison, and optional local vocal/harmony separation.
+- **When to use**: Recording lead/double/harmony vocals over an instrumental track and exporting time-aligned, dry 24-bit mono WAV delivery packs for a mixing engineer.
+- **When NOT to use**: Full multitrack music production, non-vocal stem separation (drums/guitar not supported), or headless CLI automation.
+- **Key entry points**: Desktop app built via `CMakeLists.txt` (`app/Main.cpp`) or release installers for Windows 10/11 (x64) and macOS 11+ (Universal).
+- **Inputs / Outputs**: Local audio files (`wav`, `flac`, `aiff`, `ogg`, `mp3`, `m4a`) + microphone input -> full-length 24-bit mono WAVs aligned to `0 s` and zipped delivery packs.
+- **Caveats**: **Beta status**; **AGPL-3.0-or-later** license (source disclosure required if modified/distributed); CPU-only vocal separation is slow (4–8x track duration); unsigned beta installers; separated stems are for personal practice only.
+
+### `ffmpeg-skill_IA-main` — Variant / Alternative to `ffmpeg-skill-main` (Audio Side)
+- **What it is**: Maintained variant of `ffmpeg-skill-main` shipping the same local-first FFmpeg workflow (`probe -> edit -> verify`), 41 typed tools (including `loudness.py`, `silence.py`, audio cleanup, and sync), an MCP server (`FFMPEG_SKILL_MCP_FULL=1`), and an HTML review page.
+- **When to use**: As a drop-in alternative to `ffmpeg-skill-main` when you prefer `npx ffmpeg-skill` installation, MCP exposure, or the local HTML review page for audio-in-video workflows.
+- **When NOT to use**: Do not mix or duplicate commands from both `ffmpeg-skill-main` and `ffmpeg-skill_IA-main` in the same pipeline; pick one as `$env:FFMPEG_SKILL_DIR`.
+- **Key entry points**: `npx ffmpeg-skill`, `bin/install.js`, `SKILL.md` (MIT license; requires local `ffmpeg` and `python3` / `python`).

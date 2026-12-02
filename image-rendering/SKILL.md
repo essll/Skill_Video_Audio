@@ -74,3 +74,29 @@ Unified sub-skill for deterministic 2D image manipulation, social/video thumbnai
   - Pipe JSON to `thumbnail run - --json` via `Get-Content -Raw thumb.json | thumbnail run - --json`.
   - Pass `--timeout` on heavy Blender renders/bakes (`1800 s` default) or ImageMagick batch jobs (`300 s` default).
   - Point to Blender on Windows if not in `PATH`, e.g. `--blender "C:\Program Files\Blender Foundation\Blender 4.2\blender.exe"`.
+
+## Additional & Companion Image/UI Tools
+
+### `fresnel-main` — Liquid Glass Layered Icon Composer (Apple Platforms)
+- **What it is**: Open-source cross-platform Liquid Glass app icon composer (web, Tauri desktop, CLI, and MCP server) that reads and writes real Apple `.icon` bundles with Default / Dark / Mono appearances and iOS / macOS / watchOS variants.
+- **When to use**: Creating, editing, validating (10 Apple HIG icon checks), or exporting layered Liquid Glass app icons from SVG/PNG/JPEG layers on Windows, macOS, or Linux.
+- **When NOT to use**: Video thumbnails, general photo/EXIF batch processing, or 3D mesh rendering (use `thumbnail-skill`, `imagemagick-skill`, or `blender-skill`).
+- **Key entry points**: `npx fresnel-icon --help` (`packages/cli/src/cli.ts`), `npx -y fresnel-mcp --root <dir>` (`packages/mcp/src/server.ts`), web app (`apps/web`), desktop Tauri app (`apps/desktop`).
+- **Inputs / Outputs**: 1024×1024 SVG/PNG/JPEG layers or `.icon` bundles -> `.icon`, `.icns`, `AppIcon.appiconset`, PNG sets (and `Assets.car` on macOS with Xcode 26).
+- **Caveats**: MIT license; CLI and MCP require Node.js 20+; `Assets.car` export requires macOS with Xcode 26.
+
+### `hig-design-skill-main` — Apple HIG Design Specs & SVG/PNG Mockups
+- **What it is**: Agent Skill for designing Apple Human Interface Guidelines (HIG) app screens across iPhone, iPhone Duo (foldable), iPad, Mac, and Apple Watch, outputting structured design specs plus light/dark SVG mockups and App Store-sized PNG previews.
+- **When to use**: Producing HIG-compliant screen specs, light/dark SVG/PNG mockups, device-framed comparison pairs, and automated dimension/contrast/sRGB checks before app implementation.
+- **When NOT to use**: Writing production app code, using real people/company data in mockups, or generating official Apple marketing bezels (bundled frames are generic internal review frames only).
+- **Key entry points**: `SKILL.md`, `references/hig-specs.md`, `templates/design-spec.md`, and Python scripts `scripts/frame.py`, `scripts/export_png.py`, `scripts/check_mocks.py` (`scripts/devices.py`).
+- **Inputs / Outputs**: App specification/idea -> `design/design-spec.md` + `design/mocks/*.svg` & `*.png` (opaque sRGB) + automated check report.
+- **Caveats**: MIT license; PNG export requires `cairosvg`, `pillow` (`requirements.txt`), system Cairo library, and CJK fonts (Hiragino on macOS, `fonts-noto-cjk` on Linux); iPhone Duo point dimensions are approximations.
+
+### `stepcap-main` — Local Step-by-Step Guide & Agent Skill Recorder
+- **What it is**: Fully local desktop and browser task recorder (Python 3.11+ CLI + GUI) that captures clicks/windows and generates both human-facing how-to guides (`guide.html`, `guide.md`, `checklist.html` with numbered annotations/arrows/blur) and Agent Skills (`SKILL.md` + annotated screenshots).
+- **When to use**: Documenting repeatable desktop or browser workflows offline into self-contained HTML/Markdown visual guides or reusable `SKILL.md` reference screenshots.
+- **When NOT to use**: Recording full-motion video tutorials or editing timelines (use `video/` or `video-editing/`).
+- **Key entry points**: `stepcap doctor`, `stepcap record -o <dir>` (F9 stop, F8 pause, F7 manual step), `stepcap build <dir>`, `stepcap export <dir> --format both -o dist`, `stepcap skill <dir>`, `stepcap edit`, `stepcap app` (`src/stepcap/cli.py`, `skills/stepcap/SKILL.md`).
+- **Inputs / Outputs**: Live desktop/browser UI interactions -> self-contained `guide.html`, `guide.md`, `checklist.html`, annotated `images/` (WebP/PNG), and `SKILL.md` + `references/step-NN.png`.
+- **Caveats**: MIT license; Python 3.11+ (or PyInstaller release binaries, currently unsigned on Windows/macOS); requires OS accessibility/screen-capture permissions (`stepcap doctor` checks them); optional voice-notes edition on Linux needs `libportaudio2`.

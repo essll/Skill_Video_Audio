@@ -43,16 +43,16 @@ Skill_Video_Audio/
 
 ## Source Mapping / Mapeo de Fuentes
 
-This skill consolidates and improves **23 source repositories** grouped strictly into four capability domains (all other workspace repositories are excluded):
+This skill consolidates and improves **31 unique source folders** grouped strictly into four capability domains (all other workspace repositories remain excluded: e.g., `rustevo-main`, `design-check-skill-main`, `qc-skill-main`, `ingest-skill-main`, `detection-skill-main`, `kajisho5_AI_Video-main`, and non-media agent/utility repos):
 
-Este skill consolida y mejora **23 repositorios fuente** agrupados estrictamente en cuatro dominios de capacidad (todos los demás repositorios del espacio de trabajo quedan excluidos):
+Este skill consolida y mejora **31 carpetas fuente únicas** agrupadas estrictamente en cuatro dominios de capacidad (todos los demás repositorios del espacio de trabajo permanecen excluidos: p. ej., `rustevo-main`, `design-check-skill-main`, `qc-skill-main`, `ingest-skill-main`, `detection-skill-main`, `kajisho5_AI_Video-main` y repositorios de agentes/utilidades ajenos a multimedia):
 
 | Sub-Skill | Source Folders Consolidated / Carpetas Fuente Consolidadas | Core Improvement / Mejora Principal |
 |---|---|---|
 | **`video/`** | `hyperframes-skill-main`, `lemo-opuscar_IA-main`, `MoneyPrinterTurbo-main`, `remotion-ffmpeg-skill-main`, `remotion-motion-graphics-skill_IA-main`, `video-production-agent-main` | Unifies deterministic HTML rendering, measurement-driven Remotion overlays, visual-critic-gated broadcast motion graphics, artistic code films, and AI short-form automation behind one clear decision matrix. |
-| **`audio/`** | `audio-production-skill-main`, `voice-enhance-skill-main`, `dubbing-skill-main`, `sound-design-skill-main`, `transcription-skill-main`, `diarization-skill-main`, `media-analysis-skill-main` | Establishes a single end-to-end audio pipeline (Measure -> Transcribe/Diarize -> Clean -> Dub/Score -> Mix/Master) with unified ethics, consent, licence, and provenance gates. |
-| **`video-editing/`** | `ffmpeg-skill-main`, `video-editing-skill-main`, `color-grading-skill-main`, `subtitle-skill-main`, `slide-sync-skill-main`, `nle-bridge-skill-main`, `video-production-agent-main` | Enforces the canonical post-production chain (`colour -> cut -> join -> silence -> fit -> caption/overlay -> sync -> audio -> loudness -> export`), CJK subtitle rules, slide matching, and NLE round-trips. |
-| **`image-rendering/`** | `thumbnail-skill-main`, `imagemagick-skill-main`, `blender-skill-main`, `artifacts-skill-main` | Separates 2D social thumbnails, general ImageMagick processing, headless Blender 3D pipelines, and document/media verification receipts with strict non-destructive visual QA. |
+| **`audio/`** | `audio-production-skill-main`, `voice-enhance-skill-main`, `dubbing-skill-main`, `sound-design-skill-main`, `transcription-skill-main`, `diarization-skill-main`, `media-analysis-skill-main`, `model_600-main`, `sw-audio-main`, `voicebooth-main`, `ffmpeg-skill_IA-main` | Establishes a single end-to-end audio pipeline (Measure -> Transcribe/Diarize -> Clean -> Dub/Score -> Mix/Master) with unified ethics/consent gates, plus companion OBS auto-mix plugins, C++17 CLAP/VST3/AU plugins, vocal cover DAW, and `ffmpeg-skill_IA` audio variant. |
+| **`video-editing/`** | `ffmpeg-skill-main`, `ffmpeg-skill_IA-main`, `video-editing-skill-main`, `color-grading-skill-main`, `subtitle-skill-main`, `slide-sync-skill-main`, `nle-bridge-skill-main`, `video-production-agent-main`, `onchip-main` | Enforces the canonical post-production chain (`colour -> cut -> join -> silence -> fit -> caption/overlay -> sync -> audio -> loudness -> export`), CJK subtitle rules, slide matching, NLE round-trips, `ffmpeg-skill_IA` alternative, and experimental Rust/wgpu GPU filter graph (`onchip`). |
+| **`image-rendering/`** | `thumbnail-skill-main`, `imagemagick-skill-main`, `blender-skill-main`, `artifacts-skill-main`, `fresnel-main`, `hig-design-skill-main`, `stepcap-main` | Separates 2D social thumbnails, general ImageMagick processing, headless Blender 3D pipelines, document/media verification receipts, Liquid Glass Apple icon composition (`fresnel`), Apple HIG specs/mockups (`hig-design-skill`), and local step-by-step HTML guide recording (`stepcap`). |
 
 ---
 

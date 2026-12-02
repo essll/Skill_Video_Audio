@@ -82,3 +82,19 @@ Sub-skill unificado para postproducción determinista, corrección de color, sub
   - Envía solicitudes JSON por stdin con `Get-Content -Raw req.json | video-editing run - --json` (igual para `color-grading`).
   - Entrecomilla rutas con espacios y usa barras diagonales (`/`) dentro de documentos JSON e IR de proyecto.
   - Usa codificación UTF-8 al guardar `.srt`, `.txt` o `.json` en PowerShell (`Set-Content -Encoding utf8`) para evitar corrupción en subtítulos con tildes o CJK.
+
+## Herramientas Adicionales y Experimentales de Edición
+
+### `onchip-main` — Grafo de Filtros de Video Residente en GPU (Experimental / Prototipo)
+- **Qué es**: **Prototipo experimental de investigación** en Rust + `wgpu` (shaders de cómputo WGSL) que mantiene los fotogramas decodificados en memoria accesible por GPU desde decodificación -> filtros (`yuv2rgb`, `scale`, `overlay`, `rgb2yuv`) -> codificación por hardware del SO sin ida y vuelta a RAM.
+- **Cuándo usar**: Para pruebas de rendimiento o prototipado de grafos de filtros en GPU sin copias a RAM (Windows Media Foundation + D3D12 en H.264, o secuencias PNG multiplataforma) y comparación de rendimiento/PSNR frente a FFmpeg CPU.
+- **Cuándo NO usar**: Edición en producción, procesamiento de audio, gestión de color (BT.2020/HDR), codificación por hardware en macOS (M2 sin iniciar), Linux Vulkan Video (hoja de ruta) ni como reemplazo de FFmpeg.
+- **Puntos de entrada clave**: Compilar con `cargo build --workspace` (`crates/onchip-cli/src/main.rs`); comandos CLI `onchip probe [--json]`, `onchip run <job.json>`, `onchip bench <job.json> --against ffmpeg`, `onchip verify <out.mp4> --ref <ref.mp4>`.
+- **Entradas / Salidas**: Grafos JSON declarativos + secuencias PNG (cualquier SO) o MP4 H.264 (Windows M1) -> secuencia PNG / MP4 H.264 filtrado + JSON de PSNR/benchmark.
+- **Advertencias**: **Experimental** (M0 completado, M1 Windows corre de extremo a extremo con prueba PIX pendiente, M2 macOS / M3 color / M4 benchmarks sin iniciar); licencia MIT OR Apache-2.0; requiere cadena de compilación Rust y adaptador GPU real para pruebas `--ignored`.
+
+### `ffmpeg-skill_IA-main` — Variante / Alternativa a `ffmpeg-skill-main`
+- **Qué es**: Variante mantenida de `ffmpeg-skill-main` con 41 herramientas locales de FFmpeg, contrato de ejecución autogenerado (SPEC), servidor MCP (12 herramientas base por defecto; `FFMPEG_SKILL_MCP_FULL=1` para las 41) y página local de revisión HTML (`npx ffmpeg-skill review project.json --result run.json`).
+- **Cuándo usar**: Como alternativa directa a `ffmpeg-skill-main` cuando prefieras instalación vía `npx ffmpeg-skill`, llamadas MCP o la página HTML local de revisión para inspeccionar zonas seguras verticales/de plataforma.
+- **Cuándo NO usar**: No dupliques ni mezcles `ffmpeg-skill-main` y `ffmpeg-skill_IA-main` en el mismo pipeline; selecciona una sola vía `--ffmpeg-skill` o `$env:FFMPEG_SKILL_DIR`.
+- **Puntos de entrada clave**: `npx ffmpeg-skill`, `npx ffmpeg-skill review`, `bin/install.js`, `SKILL.md` (licencia MIT; requiere `ffmpeg` 6.1+ y `python` / `python3` locales).

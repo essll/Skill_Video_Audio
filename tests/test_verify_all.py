@@ -23,8 +23,8 @@ class TestVerifyAll(unittest.TestCase):
             "summary": {
                 "tools_available": 6,
                 "tools_total": 9,
-                "sibling_skills_present": 23,
-                "sibling_skills_total": 23,
+                "sibling_skills_present": 31,
+                "sibling_skills_total": 31,
             },
         }
 

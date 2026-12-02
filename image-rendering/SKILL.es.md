@@ -74,3 +74,29 @@ Sub-skill unificado para manipulación determinista de imágenes 2D, miniaturas 
   - Envía JSON a `thumbnail run - --json` mediante `Get-Content -Raw thumb.json | thumbnail run - --json`.
   - Pasa `--timeout` en renders/horneados pesados de Blender (`1800 s` por defecto) o lotes de ImageMagick (`300 s` por defecto).
   - Apunta a Blender en Windows si no está en `PATH`, p. ej. `--blender "C:\Program Files\Blender Foundation\Blender 4.2\blender.exe"`.
+
+## Herramientas Adicionales y Complementarias de Imagen y UI
+
+### `fresnel-main` — Compositor de Iconos Liquid Glass por Capas (Plataformas Apple)
+- **Qué es**: Compositor de iconos Liquid Glass de código abierto y multiplataforma (web, escritorio Tauri, CLI y servidor MCP) que lee y escribe paquetes `.icon` reales de Apple con apariencias Default / Dark / Mono y variantes para iOS / macOS / watchOS.
+- **Cuándo usar**: Al crear, editar, validar (10 comprobaciones HIG de Apple) o exportar iconos de aplicaciones Liquid Glass por capas desde SVG/PNG/JPEG en Windows, macOS o Linux.
+- **Cuándo NO usar**: Miniaturas de video, procesamiento por lotes de fotos/EXIF o renderizado de mallas 3D (usa `thumbnail-skill`, `imagemagick-skill` o `blender-skill`).
+- **Puntos de entrada clave**: `npx fresnel-icon --help` (`packages/cli/src/cli.ts`), `npx -y fresnel-mcp --root <dir>` (`packages/mcp/src/server.ts`), aplicación web (`apps/web`) y app de escritorio Tauri (`apps/desktop`).
+- **Entradas / Salidas**: Capas SVG/PNG/JPEG de 1024×1024 o paquetes `.icon` -> `.icon`, `.icns`, `AppIcon.appiconset`, conjuntos PNG (y `Assets.car` en macOS con Xcode 26).
+- **Advertencias**: Licencia MIT; CLI y MCP requieren Node.js 20+; la exportación a `Assets.car` requiere macOS con Xcode 26.
+
+### `hig-design-skill-main` — Especificaciones Apple HIG y Mockups SVG/PNG
+- **Qué es**: Agent Skill para diseñar pantallas de apps según las Human Interface Guidelines (HIG) de Apple para iPhone, iPhone Duo (plegable), iPad, Mac y Apple Watch, generando especificaciones de diseño junto con mockups SVG claro/oscuro y vistas previas PNG con dimensiones de App Store.
+- **Cuándo usar**: Al producir especificaciones de pantalla alineadas a HIG, mockups SVG/PNG claro/oscuro, comparativas enmarcadas y validaciones automáticas de dimensiones, contraste y perfil sRGB antes de implementar la app.
+- **Cuándo NO usar**: Implementación de código de la app, mockups con datos reales de personas/empresas o marcos oficiales de marketing de Apple (los marcos incluidos son genéricos para revisión interna).
+- **Puntos de entrada clave**: `SKILL.md`, `references/hig-specs.md`, `templates/design-spec.md` y scripts en Python `scripts/frame.py`, `scripts/export_png.py`, `scripts/check_mocks.py` (`scripts/devices.py`).
+- **Entradas / Salidas**: Especificación/idea de app -> `design/design-spec.md` + `design/mocks/*.svg` y `*.png` (sRGB sin transparencia) + reporte de validación automática.
+- **Advertencias**: Licencia MIT; la exportación a PNG requiere `cairosvg`, `pillow` (`requirements.txt`), biblioteca Cairo del sistema y fuentes CJK (Hiragino en macOS, `fonts-noto-cjk` en Linux); las dimensiones en pt de iPhone Duo son aproximadas.
+
+### `stepcap-main` — Grabador Local de Guías Paso a Paso y Agent Skills
+- **Qué es**: Grabador local de tareas de escritorio y navegador (CLI + GUI en Python 3.11+) que captura clics/ventanas y genera tanto guías visuales para humanos (`guide.html`, `guide.md`, `checklist.html` con anotaciones numeradas, flechas y desenfoque) como Agent Skills (`SKILL.md` + capturas anotadas).
+- **Cuándo usar**: Al documentar flujos repetibles de escritorio o navegador sin conexión en guías HTML/Markdown autocontenidas o en un `SKILL.md` con capturas de referencia.
+- **Cuándo NO usar**: Grabación de videotutoriales en movimiento continuo o edición de líneas de tiempo (usa `video/` o `video-editing/`).
+- **Puntos de entrada clave**: `stepcap doctor`, `stepcap record -o <dir>` (F9 detener, F8 pausar, F7 paso manual), `stepcap build <dir>`, `stepcap export <dir> --format both -o dist`, `stepcap skill <dir>`, `stepcap edit`, `stepcap app` (`src/stepcap/cli.py`, `skills/stepcap/SKILL.md`).
+- **Entradas / Salidas**: Interacciones reales de escritorio/navegador -> `guide.html` autocontenido, `guide.md`, `checklist.html`, `images/` anotadas (WebP/PNG) y `SKILL.md` + `references/step-NN.png`.
+- **Advertencias**: Licencia MIT; Python 3.11+ (o binarios PyInstaller de release, actualmente sin firma de código en Windows/macOS); requiere permisos de accesibilidad/captura de pantalla del SO (`stepcap doctor` los verifica); la edición opcional con notas de voz en Linux requiere `libportaudio2`.

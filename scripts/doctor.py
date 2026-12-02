@@ -53,18 +53,26 @@ SIBLING_SKILLS: list[dict[str, Any]] = [
     {"folder": "transcription-skill-main", "domain": "audio", "required": False},
     {"folder": "diarization-skill-main", "domain": "audio", "required": False},
     {"folder": "media-analysis-skill-main", "domain": "audio", "required": False},
-    # video-editing/
+    {"folder": "model_600-main", "domain": "audio", "required": False},
+    {"folder": "sw-audio-main", "domain": "audio", "required": False},
+    {"folder": "voicebooth-main", "domain": "audio", "required": False},
+    # video-editing/ (ffmpeg-skill_IA-main also covers audio side; counted once)
     {"folder": "ffmpeg-skill-main", "domain": "video-editing", "required": False},
+    {"folder": "ffmpeg-skill_IA-main", "domain": "video-editing", "required": False},
     {"folder": "video-editing-skill-main", "domain": "video-editing", "required": False},
     {"folder": "color-grading-skill-main", "domain": "video-editing", "required": False},
     {"folder": "subtitle-skill-main", "domain": "video-editing", "required": False},
     {"folder": "slide-sync-skill-main", "domain": "video-editing", "required": False},
     {"folder": "nle-bridge-skill-main", "domain": "video-editing", "required": False},
+    {"folder": "onchip-main", "domain": "video-editing", "required": False},
     # image-rendering/
     {"folder": "thumbnail-skill-main", "domain": "image-rendering", "required": False},
     {"folder": "imagemagick-skill-main", "domain": "image-rendering", "required": False},
     {"folder": "blender-skill-main", "domain": "image-rendering", "required": False},
     {"folder": "artifacts-skill-main", "domain": "image-rendering", "required": False},
+    {"folder": "fresnel-main", "domain": "image-rendering", "required": False},
+    {"folder": "hig-design-skill-main", "domain": "image-rendering", "required": False},
+    {"folder": "stepcap-main", "domain": "image-rendering", "required": False},
 ]
 
 

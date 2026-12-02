@@ -82,3 +82,19 @@ Unified sub-skill for deterministic post-production, color correction, subtitlin
   - Pipe stdin JSON requests cleanly with `Get-Content -Raw req.json | video-editing run - --json` (same for `color-grading`).
   - Quote file paths with spaces and use forward slashes (`/`) inside JSON documents and project IR files.
   - Set UTF-8 encoding when writing `.srt`, `.txt`, or `.json` files in PowerShell (`Set-Content -Encoding utf8`) so CJK and accented subtitles render without corruption.
+
+## Additional & Experimental Video-Editing Tools
+
+### `onchip-main` — GPU-Resident Video Filter Graph (Experimental / Research Prototype)
+- **What it is**: **Experimental research prototype** in Rust + `wgpu` (WGSL compute shaders) that keeps decoded video frames in GPU-accessible memory across decode -> filter (`yuv2rgb`, `scale`, `overlay`, `rgb2yuv`) -> OS hardware encode without RAM round-trips.
+- **When to use**: Benchmarking or prototyping zero-copy GPU filter graphs (Windows Media Foundation + D3D12 for H.264, or cross-platform PNG sequences) and comparing throughput/PSNR against FFmpeg CPU paths.
+- **When NOT to use**: Production editing, audio processing, color management (BT.2020/HDR), macOS hardware encode (M2 not started), Linux Vulkan Video (roadmap), or as an FFmpeg replacement.
+- **Key entry points**: Build with `cargo build --workspace` (`crates/onchip-cli/src/main.rs`); CLI commands `onchip probe [--json]`, `onchip run <job.json>`, `onchip bench <job.json> --against ffmpeg`, `onchip verify <out.mp4> --ref <ref.mp4>`.
+- **Inputs / Outputs**: Declarative JSON job graphs + PNG sequences (any OS) or H.264 MP4 (Windows M1) -> filtered PNG sequence / H.264 MP4 + PSNR/benchmark JSON.
+- **Caveats**: **Experimental** (M0 done, M1 Windows runs end-to-end on hardware with PIX proof pending, M2 macOS / M3 color / M4 benchmarks not started); MIT OR Apache-2.0; requires Rust toolchain and a real GPU adapter for `--ignored` GPU tests.
+
+### `ffmpeg-skill_IA-main` — Variant / Alternative to `ffmpeg-skill-main`
+- **What it is**: Maintained variant of `ffmpeg-skill-main` providing 41 local FFmpeg tools, a self-producing execution contract (SPEC), an MCP server (12 core tools by default; `FFMPEG_SKILL_MCP_FULL=1` for all 41), and a local HTML review page (`npx ffmpeg-skill review project.json --result run.json`).
+- **When to use**: As a drop-in alternative to `ffmpeg-skill-main` when you want `npx ffmpeg-skill` setup, MCP tool calls, or the interactive local HTML review page for vertical/platform safe-area inspection.
+- **When NOT to use**: Do not duplicate or mix `ffmpeg-skill-main` and `ffmpeg-skill_IA-main` in the same pipeline; select one via `--ffmpeg-skill` or `$env:FFMPEG_SKILL_DIR`.
+- **Key entry points**: `npx ffmpeg-skill`, `npx ffmpeg-skill review`, `bin/install.js`, `SKILL.md` (MIT license; requires local `ffmpeg` 6.1+ and `python` / `python3`).
