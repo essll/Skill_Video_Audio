@@ -1,0 +1,34 @@
+{
+  "title": "Skill Video Audio Demo",
+  "aspect_ratio": "9:16",
+  "fps": 30,
+  "target_lufs": -14.0,
+  "voice": {
+    "engine": "sapi",
+    "rate": 0,
+    "voice_name": ""
+  },
+  "music": {
+    "path": "",
+    "volume": 0.15
+  },
+  "burn_subtitles": false,
+  "scenes": [
+    {
+      "title": "Skill Video & Audio",
+      "text": "Deterministic local video production",
+      "narration": "Welcome to Skill Video and Audio. Deterministic video production ready for the web.",
+      "duration": 3.0,
+      "bg_color": "#0F172A",
+      "text_color": "#F8FAFC"
+    },
+    {
+      "title": "Verified Output",
+      "text": "H.264 + AAC at -14 LUFS with SRT",
+      "narration": "Every render is normalized to minus fourteen LUFS and verified with ffprobe.",
+      "duration": 3.0,
+      "bg_color": "#1E293B",
+      "text_color": "#38BDF8"
+    }
+  ]
+}
