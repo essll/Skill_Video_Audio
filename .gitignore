@@ -1,9 +1,6 @@
+out/
+remotion-engine/node_modules/
+remotion-engine/out/
 __pycache__/
 *.pyc
-graphify-out/
-Documentation_Proyect/
-*.mp4
-*.srt
-*_contact.png
-
-out/
+.pytest_cache/

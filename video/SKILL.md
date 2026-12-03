@@ -77,6 +77,10 @@ Unified sub-skill for generating videos and motion graphics programmatically. Co
   - **Remotion licence notice**: Mention Remotion's company licence once if the user is a for-profit organization with >3 employees.
   - **No raw CLI bypass**: Never call headless Chrome, raw `ffmpeg`, or `hyperframes` directly to bypass validation and verification checks.
 
+## Visual Styles
+
+When rendering via `scripts/produce_video.py` with `--engine remotion` (requires **Node.js** and **Microsoft Edge** in `remotion-engine/`), select a preset with `--style {default,flat-vector,variety-captions}` or set `"style"` in the project JSON (the CLI `--style` flag overrides the JSON key; default is `"default"`). All built-in styles enforce the zero-neon / no-glassmorphism policy.
+
 ## Dependencies & Windows/PowerShell Notes
 
 - **Core tools**: Node.js `>= 22` (HyperFrames) / `>= 20` (Remotion, Lemo-Opuscar), Python `>= 3.10` (`3.11+` for Lemo-Opuscar & MoneyPrinterTurbo), FFmpeg/ffprobe `>= 6.1` (`7+` for Lemo-Opuscar), headless Chromium.

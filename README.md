@@ -12,6 +12,7 @@ Skill_Video_Audio/
 ├── README.md                  # Bilingual overview, source mapping & quick start
 ├── SKILL.md                   # Master orchestrator skill (English)
 ├── SKILL.es.md                # Skill orquestador maestro (Español)
+├── plantilla.md               # Interactive video-planning prompt guide (Español)
 ├── video/
 │   ├── SKILL.md               # Video creation & motion graphics (English)
 │   └── SKILL.es.md            # Creación de video y motion graphics (Español)
@@ -25,7 +26,13 @@ Skill_Video_Audio/
 │   ├── SKILL.md               # Thumbnails, ImageMagick 2D, Blender 3D & artifacts QA (English)
 │   └── SKILL.es.md            # Miniaturas, ImageMagick 2D, Blender 3D y QA de artefactos (Español)
 ├── examples/
-│   └── sample_video.json      # Minimal web-ready video + audio project example
+│   ├── sample_video.json      # Minimal web-ready video + audio project example
+│   └── if_cpp_reel.json       # 6-scene Spanish C++ `if` reel (9:16, Helena SAPI, pitch_factor 0.94)
+├── remotion-engine/           # Remotion video frame renderer (Edge) for `--engine remotion`
+│   ├── package.json           # Pinned Remotion + React + TypeScript dependencies
+│   ├── remotion.config.ts     # Microsoft Edge browser config (`SKILL_VA_BROWSER` override)
+│   ├── README.md              # Bilingual usage notes for the Remotion target
+│   └── src/                   # `index.ts`, `Root.tsx`, `Reel.tsx`
 ├── scripts/
 │   ├── produce_video.py       # Self-contained MP4 + audio (-14 LUFS) + SRT + QA producer
 │   ├── install_skill.py       # Portable installer for Cursor / any Agent Skills host
@@ -36,7 +43,8 @@ Skill_Video_Audio/
     ├── test_doctor.py         # Unit tests for doctor.py
     ├── test_check_parity.py   # Unit tests for check_parity.py
     ├── test_verify_all.py     # Unit tests for verify_all.py
-    └── test_produce_video.py  # Unit & real E2E render tests for produce_video.py
+    ├── test_produce_video.py  # Unit & real E2E render tests for produce_video.py
+    └── test_remotion_engine.py # Unit & integration tests for Remotion engine
 ```
 
 ---
@@ -75,6 +83,143 @@ Este skill consolida y mejora **31 carpetas fuente únicas** agrupadas estrictam
    - ¿Necesitas cortes, reencuadre, etalonaje, subtítulos, capítulos de conferencias o intercambio con Premiere/Resolve? Lee `video-editing/SKILL.es.md`.
    - ¿Necesitas miniaturas de YouTube, edición 2D con ImageMagick, renders 3D en Blender o recibos de verificación de artefactos? Lee `image-rendering/SKILL.es.md`.
 3. **Consejo para Windows / PowerShell**: Usa `python` (no `python3` si apunta a Microsoft Store), pasa JSON por archivo o *here-strings* `@' ... '@`, usa `/` dentro de rutas JSON y guarda archivos siempre en UTF-8 (`-Encoding utf8`).
+
+---
+
+## Sub-Skills: Enable & Usage Commands / Sub-Skills: Comandos de Habilitación y Uso
+
+### Core / Global (`SKILL.md` / `SKILL.es.md`)
+- **EN:** Installs `skill-video-audio` globally for Cursor or other Agent Skills hosts, checks runtime/sibling readiness, runs bilingual parity and unit tests (20 tests), and renders standalone web-ready videos (`produce_video.py`). `produce_video.py` places scene titles centered at `y=h*0.24` and top-anchors body text at `y=h*0.38` so multi-line code blocks do not overlap the title; it also supports optional `voice.pitch_factor` (default `1.0`, resampling approximation via `asetrate` + `atempo` on local Windows SAPI voices such as Microsoft Helena es-ES and Microsoft Zira en-US). See `plantilla.md` for the interactive user planning prompt guide.
+- **ES:** Instala `skill-video-audio` de forma global para Cursor u otros agentes compatibles, verifica el entorno y los skills hermanos, ejecuta pruebas de paridad/unitarias (20 pruebas) y produce videos autocontenidos listos para web (`produce_video.py`). `produce_video.py` centra el título de cada escena en `y=h*0.24` y ancla el texto del cuerpo arriba en `y=h*0.38` para que bloques multilínea de código no se superpongan con el título; además admite `voice.pitch_factor` opcional (por defecto `1.0`, aproximación por remuestreo con `asetrate` + `atempo` sobre voces locales de Windows SAPI como Microsoft Helena es-ES y Microsoft Zira en-US). Consulta `plantilla.md` para la guía interactiva de planificación de videos.
+- **Requirements / Requisitos:** `python`, `ffmpeg`, `ffprobe`, `node`, `git` on `PATH` (all installed locally).
+
+```powershell
+# Install/enable globally in C:\Users\esteb\.agents\skills\skill-video-audio (use --target <dir> for other agents)
+python scripts/install_skill.py --force
+
+# Verify the installed global copy (bilingual parity across all 5 SKILL pairs)
+python C:\Users\esteb\.agents\skills\skill-video-audio\scripts\check_parity.py
+
+# Environment preflight per domain (runtimes + 31 sibling folders) and unified BUILD_CMD
+python scripts/doctor.py --json
+python scripts/verify_all.py
+
+# Self-contained video + audio (-14 LUFS) + SRT + 2x2 contact sheet (dry-run or render)
+python scripts/produce_video.py examples/sample_video.json -o out/demo.mp4 --dry-run --json
+python scripts/produce_video.py examples/sample_video.json -o out/demo.mp4 --overwrite
+python scripts/produce_video.py examples/if_cpp_reel.json -o out/if_cpp_reel.mp4 --overwrite
+
+# Run automated unit test suite (20 tests)
+python -m unittest discover -s tests -v
+```
+
+#### Remotion engine (Edge) / Motor Remotion (Edge)
+- **EN:** `produce_video.py` also supports `--engine remotion` (or `"engine": "remotion"` in the project JSON) to render video frames with Remotion + Microsoft Edge (requires **Node.js** and **Microsoft Edge**) while keeping the same SAPI TTS, `-14 LUFS` loudness normalization, SRT, and MP4 mux pipeline.
+- **ES:** `produce_video.py` también admite `--engine remotion` (o `"engine": "remotion"` en el JSON del proyecto) para renderizar cuadros de video con Remotion + Microsoft Edge (requiere **Node.js** y **Microsoft Edge**) manteniendo intacto el pipeline de TTS SAPI, normalización `-14 LUFS`, SRT y mux MP4.
+
+#### Visual styles
+- Use `--style {default,flat-vector,variety-captions}` with `--engine remotion`, or set `"style"` in the project JSON (the CLI `--style` flag overrides the JSON key; default is `"default"`).
+- All styles adhere to the zero-neon / no-glassmorphism rule.
+
+```powershell
+# Install Remotion engine dependencies once (requires Node.js and Microsoft Edge)
+cd remotion-engine; npm install
+
+# Render the C++ reel using Remotion + Microsoft Edge (default, flat-vector, or variety-captions)
+python scripts/produce_video.py examples/if_cpp_reel.json -o out/if_cpp_reel_remotion.mp4 --engine remotion --style flat-vector --overwrite
+
+# Optional: override browser executable path in PowerShell
+$env:SKILL_VA_BROWSER = "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+```
+
+### `video/` (`video/SKILL.md` / `video/SKILL.es.md`)
+- **EN:** Programmatic video creation and motion graphics: HTML slates/stingers (HyperFrames), footage-synced Remotion + FFmpeg overlays, visual-critic-gated Remotion motion graphics, code films (Lemo-Opuscar), AI short-form automation (MoneyPrinterTurbo), and governed production (`video-agent`).
+- **ES:** Creación programática de video y motion graphics: placas/stingers HTML (HyperFrames), overlays Remotion + FFmpeg sincronizados a metraje, motion graphics con crítico visual, cortos en código (Lemo-Opuscar), automatización IA (MoneyPrinterTurbo) y producción gobernada (`video-agent`).
+- **Requirements / Requisitos:** `python`, `ffmpeg`, `ffprobe`, `node` on `PATH` (installed locally); sibling tool folders present under `d:\Freelancer\Skills` (some CLIs like `video-agent` require their sibling package installed).
+
+```powershell
+# Self-contained video render using the built-in producer (no sibling install needed)
+python scripts/produce_video.py examples/sample_video.json -o out/video.mp4 --overwrite --json
+
+# Remotion + FFmpeg: analyze footage, preview still, and render (from sibling remotion-ffmpeg-skill-main)
+python ..\remotion-ffmpeg-skill-main\scripts\analyze.py SOURCE --json
+python ..\remotion-ffmpeg-skill-main\scripts\still.py --project ./motion --comp NAME --timeline TL --at 1.5
+python ..\remotion-ffmpeg-skill-main\scripts\render.py --project ./motion --comp NAME --timeline TL -o OUT.mp4 --json
+
+# Governed production plan/render (requires video-agent installed from video-production-agent-main)
+video-agent --json plan
+video-agent --json render <project>
+```
+
+### `audio/` (`audio/SKILL.md` / `audio/SKILL.es.md`)
+- **EN:** Local-first audio pipeline: media probing/loudness/silence analysis, local ASR transcription, anonymous speaker diarization, speech cleanup (`bleed-reduce`, `dereverb`, `isolate`), TTS narration/dubbing, BGM/SFX library & generation, and EBU R128 mixing/mastering.
+- **ES:** Pipeline de audio local-first: sondeo y análisis de sonoridad/silencio, transcripción ASR local, diarización anónima, limpieza de voz (`bleed-reduce`, `dereverb`, `isolate`), narración/doblaje TTS, biblioteca/generación BGM/SFX y mezcla/masterización EBU R128.
+- **Requirements / Requisitos:** `python`, `ffmpeg`, `ffprobe`, `npx` on `PATH` (installed locally); sibling audio CLIs (`media-analysis`, `transcription`, `audio-production`, etc.) require their respective sibling packages installed.
+
+```powershell
+# Probe audio/media metrics (requires media-analysis installed from media-analysis-skill-main)
+media-analysis probe <input> --json
+
+# Dry-run local ASR transcription (requires transcription installed from transcription-skill-main)
+transcription transcribe --dry-run
+
+# Plan or run a typed audio mix/master request via stdin (requires audio-production installed from audio-production-skill-main)
+Get-Content -Raw request.json | audio-production run - --json
+
+# Companion ffmpeg-skill_IA audio/video setup via npx (node/npx installed locally)
+npx ffmpeg-skill
+```
+
+### `video-editing/` (`video-editing/SKILL.md` / `video-editing/SKILL.es.md`)
+- **EN:** Deterministic post-production following `colour -> cut -> join -> silence -> fit -> caption/overlay -> sync -> audio -> loudness -> export`: FFmpeg edits, typed edit graphs, HDR->SDR & LUT/ACES color grading, CJK-safe subtitles, slide-sync chaptering, Premiere/Resolve NLE interchange, and experimental Rust/wgpu `onchip`.
+- **ES:** Postproducción determinista en orden `colour -> cut -> join -> silence -> fit -> caption/overlay -> sync -> audio -> loudness -> export`: edición FFmpeg, grafos tipados, color HDR->SDR y LUT/ACES, subtítulos con reglas CJK, sincronización de diapositivas, puente NLE Premiere/Resolve y `onchip` experimental en Rust/wgpu.
+- **Requirements / Requisitos:** `python`, `ffmpeg`, `ffprobe`, `npx` on `PATH` (installed locally); `ffmpeg-skill` reachable via `$env:FFMPEG_SKILL_DIR`; sibling CLIs (`video-editing`, `color-grading`, `slide-sync`, `nle-bridge`) require their sibling packages installed.
+
+```powershell
+# Point sibling tools to the local ffmpeg-skill-main folder
+$env:FFMPEG_SKILL_DIR = "d:\Freelancer\Skills\ffmpeg-skill-main"
+
+# Single-step FFmpeg probe, compliance check, and visual QA contact sheet (from ffmpeg-skill-main)
+python ..\ffmpeg-skill-main\scripts\probe.py <input> --json
+python ..\ffmpeg-skill-main\scripts\check.py OUTPUT --platform youtube
+python ..\ffmpeg-skill-main\scripts\look.py OUTPUT --tiles 3x2
+
+# Typed edit graph or color grading via stdin (requires video-editing / color-grading installed)
+Get-Content -Raw req.json | video-editing run - --json
+
+# Slide detection sheet and NLE export (requires slide-sync / nle-bridge installed)
+slide-sync detect --sheet
+nle-bridge export
+
+# Companion ffmpeg-skill_IA interactive review page (npx installed locally)
+npx ffmpeg-skill review project.json --result run.json
+```
+
+### `image-rendering/` (`image-rendering/SKILL.md` / `image-rendering/SKILL.es.md`)
+- **EN:** Deterministic video/social thumbnails, ImageMagick 2D batch/EXIF/brandkit processing, headless Blender 3D inspection/optimization/baking/rendering, Artifact Verification Receipts (`artifact-receipt/v1`), Liquid Glass icons (`fresnel`), Apple HIG specs/mockups, and local step-by-step HTML guide recording (`stepcap`).
+- **ES:** Miniaturas deterministas para video/redes, procesamiento 2D con ImageMagick (lotes, EXIF, brandkit), pipeline 3D headless en Blender, Recibos de Verificación de Artefactos (`artifact-receipt/v1`), iconos Liquid Glass (`fresnel`), mockups Apple HIG y grabación local de guías HTML (`stepcap`).
+- **Requirements / Requisitos:** `python`, `ffmpeg`, `ffprobe`, `npx` on `PATH` (installed locally); `magick` (ImageMagick 7 — **requires `magick` installed**, not currently on `PATH`) and `blender` 4.2+ (**requires `blender` installed**, not currently on `PATH`); sibling CLIs (`thumbnail`, `artifacts-skill`, `stepcap`) require their packages installed.
+
+```powershell
+# Thumbnails: doctor check and JSON run via stdin (requires thumbnail installed from thumbnail-skill-main)
+thumbnail doctor --json
+Get-Content -Raw thumb.json | thumbnail run - --json
+
+# ImageMagick 2D: probe and doctor check (requires magick installed; scripts in imagemagick-skill-main)
+python ..\imagemagick-skill-main\scripts\_contract.py doctor --json
+python ..\imagemagick-skill-main\scripts\probe.py <file> --json
+
+# Headless Blender 3D: inspect model (requires blender installed; scripts in blender-skill-main)
+python ..\blender-skill-main\scripts\info.py <file> --json
+
+# Artifact verification receipt (requires artifacts-skill installed from artifacts-skill-main)
+artifacts-skill inspect <file> --json
+artifacts-skill receipt <file> --policy-preset <preset> --json
+
+# Companion Liquid Glass icon CLI/MCP (npx installed locally) and stepcap recorder (requires stepcap installed)
+npx fresnel-icon --help
+stepcap doctor
+```
 
 ---
 

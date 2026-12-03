@@ -27,11 +27,17 @@ PORTABLE_ITEMS = [
     "image-rendering",
     "scripts",
     "examples",
+    "remotion-engine",
 ]
 
 
 def ignore_junk(_directory: str, names: list[str]) -> set[str]:
-    return {n for n in names if n in {"__pycache__", ".pytest_cache", ".DS_Store"} or n.endswith(".pyc")}
+    return {
+        n
+        for n in names
+        if n in {"__pycache__", ".pytest_cache", ".DS_Store", "node_modules", "out"}
+        or n.endswith(".pyc")
+    }
 
 
 def install_skill(target_dir: Path, force: bool = False) -> dict[str, object]:

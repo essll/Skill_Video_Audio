@@ -1,0 +1,19 @@
+{
+  "name": "skill-video-audio-remotion",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Remotion video frame renderer for Skill_Video_Audio",
+  "scripts": {
+    "render": "remotion render"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.548",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.548"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "typescript": "7.0.2"
+  }
+}

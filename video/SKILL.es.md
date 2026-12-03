@@ -77,6 +77,10 @@ Sub-skill unificado para generar video y motion graphics mediante código. Conso
   - **Aviso de licencia Remotion**: Menciona una vez la licencia comercial de Remotion si el usuario es una empresa con fines de lucro de más de 3 empleados.
   - **Sin atajos de CLI crudo**: Nunca invoques Chrome, `ffmpeg` o `hyperframes` directamente saltándote las validaciones y verificaciones.
 
+## Estilos Visuales
+
+Al renderizar mediante `scripts/produce_video.py` con `--engine remotion` (requiere **Node.js** y **Microsoft Edge** en `remotion-engine/`), elige un estilo con `--style {default,flat-vector,variety-captions}` o define `"style"` en el JSON del proyecto (la bandera CLI `--style` sobrescribe la clave del JSON; por defecto `"default"`). Todos los estilos integrados cumplen la política cero neón / sin *glassmorphism*.
+
 ## Dependencias y Notas para Windows/PowerShell
 
 - **Herramientas base**: Node.js `>= 22` (HyperFrames) / `>= 20` (Remotion, Lemo-Opuscar), Python `>= 3.10` (`3.11+` para Lemo-Opuscar y MoneyPrinterTurbo), FFmpeg/ffprobe `>= 6.1` (`7+` para Lemo-Opuscar), Chromium sin interfaz.

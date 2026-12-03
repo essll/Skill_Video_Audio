@@ -54,11 +54,15 @@ Todos los sub-skills aplican estas seis reglas innegociables:
 
 Usa los scripts de Python (solo biblioteca estándar) en `scripts/` para validar el entorno, producir videos autocontenidos listos para web e instalar el skill en cualquier agente de IA:
 
-- `python scripts/produce_video.py <project.json> -o <output.mp4>` (`--dry-run`, `--overwrite`, `--json`, `--no-contact-sheet`): Productor autocontenido de video + audio listo para Internet (escenas con título en `y=h*0.24` y cuerpo anclado arriba en `y=h*0.38`, TTS nativo Windows SAPI con ajuste opcional `voice.pitch_factor` por remuestreo o silencio, música opcional, normalización `-14 LUFS`, H.264/AAC `+faststart`, `.srt` sincronizado, QA con `ffprobe` y hoja de contacto `2x2`). Ver [`examples/sample_video.json`](examples/sample_video.json), [`examples/if_cpp_reel.json`](examples/if_cpp_reel.json) y la guía interactiva de planificación [`plantilla.md`](plantilla.md).
+- `python scripts/produce_video.py <project.json> -o <output.mp4>` (`--engine {ffmpeg,remotion}`, `--style {default,flat-vector,variety-captions}`, `--dry-run`, `--overwrite`, `--json`, `--no-contact-sheet`): Productor autocontenido de video + audio listo para Internet (escenas con título en `y=h*0.24` y cuerpo anclado arriba en `y=h*0.38`, TTS nativo Windows SAPI con ajuste opcional `voice.pitch_factor` por remuestreo o silencio, música opcional, normalización `-14 LUFS`, H.264/AAC `+faststart`, `.srt` sincronizado, QA con `ffprobe` y hoja de contacto `2x2`). Soporta `--engine remotion` mediante la carpeta [`remotion-engine/`](remotion-engine/README.md) (cuadros de video renderizados con Microsoft Edge, audio y mux gestionados por `produce_video.py`). Ver [`examples/sample_video.json`](examples/sample_video.json), [`examples/if_cpp_reel.json`](examples/if_cpp_reel.json) y la guía interactiva de planificación [`plantilla.md`](plantilla.md).
 - `python scripts/install_skill.py` (`--target <dir>`, `--force`): Instala una copia limpia y portable de `skill-video-audio` (sin documentación interna ni cachés) en `C:\Users\esteb\.agents\skills\skill-video-audio\` o en cualquier carpeta de skills de otro agente.
 - `python scripts/doctor.py` (`--json`, `--strict`): Preflight unificado para runtimes base (`python`, `ffmpeg`, `ffprobe`, `node`, `npx`, `magick`, `blender`, `git`, `graphify`), variables de entorno y carpetas fuente hermanas opcionales.
 - `python scripts/check_parity.py` (`--json`): Valida los 5 pares `SKILL.md` ↔ `SKILL.es.md` (UTF-8, `name` en frontmatter YAML, estructura de encabezados y enlaces relativos).
 - `python scripts/verify_all.py` (`--json`, `--strict`): Punto de entrada unificado (`BUILD_CMD`) que ejecuta `check_parity.py` y `doctor.py` en conjunto.
+
+### Estilos Visuales
+
+Con `--engine remotion` (requiere **Node.js** y **Microsoft Edge** en `remotion-engine/`), `produce_video.py` admite `--style {default,flat-vector,variety-captions}`. También puedes definir `"style"` en el JSON del proyecto; la bandera CLI `--style` sobrescribe la clave del JSON (por defecto: `"default"`). Todos los estilos siguen la política cero neón / sin *glassmorphism*.
 
 ## Notas de Compatibilidad para Windows y PowerShell
 

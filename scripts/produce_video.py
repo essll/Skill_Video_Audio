@@ -324,12 +324,89 @@ def render_scene_clip(
     return out_clip
 
 
+VALID_ENGINES = ("ffmpeg", "remotion")
+VALID_STYLES = ("default", "flat-vector", "variety-captions")
+DEFAULT_REMOTION_DIR = Path(__file__).resolve().parent.parent / "remotion-engine"
+
+
+def build_remotion_props(
+    scenes: list[dict[str, Any]],
+    durations: list[float],
+    width: int,
+    height: int,
+    fps: int,
+    style: str = "default",
+) -> dict[str, Any]:
+    """Build Remotion Reel props JSON from scenes and their audio-synced durations."""
+    if len(scenes) != len(durations):
+        raise ValueError("scenes and durations must have the same length")
+    remotion_scenes: list[dict[str, Any]] = []
+    for scene, dur in zip(scenes, durations):
+        remotion_scenes.append(
+            {
+                "title": str(scene.get("title", "")).strip(),
+                "text": str(scene.get("text", "")).strip(),
+                "bg_color": str(scene.get("bg_color", "#111827")),
+                "text_color": str(scene.get("text_color", "#FFFFFF")),
+                "durationFrames": max(1, int(round(dur * fps))),
+            }
+        )
+    return {
+        "width": int(width),
+        "height": int(height),
+        "fps": int(fps),
+        "style": str(style or "default"),
+        "scenes": remotion_scenes,
+    }
+
+
+def render_remotion_video(
+    props_path: Path,
+    out_path: Path,
+    cwd: Path | None = None,
+    timeout: int = 900,
+) -> Path:
+    """Render video-only MP4 frames via Remotion CLI (no shell=True)."""
+    engine_dir = (cwd or DEFAULT_REMOTION_DIR).resolve()
+    if not engine_dir.exists():
+        raise FileNotFoundError(f"Remotion engine directory not found: {engine_dir}")
+    npx_bin = shutil.which("npx")
+    if not npx_bin:
+        raise RuntimeError("Missing required tool: npx must be on PATH for engine=remotion")
+
+    cmd = [
+        npx_bin,
+        "remotion",
+        "render",
+        "Reel",
+        str(out_path.resolve()),
+        f"--props={props_path.resolve()}",
+        "--overwrite",
+    ]
+    proc = subprocess.run(
+        cmd,
+        cwd=str(engine_dir),
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=timeout,
+        check=False,
+    )
+    if proc.returncode != 0 or not out_path.exists():
+        tail = (proc.stderr or proc.stdout or "")[-1000:]
+        raise RuntimeError(f"Remotion render failed (exit {proc.returncode}):\n{tail}")
+    return out_path
+
+
 def produce_video(
     project_path: Path,
     output_path: Path,
     overwrite: bool = False,
     dry_run: bool = False,
     contact_sheet: bool = True,
+    engine: str | None = None,
+    style: str | None = None,
 ) -> dict[str, Any]:
     """Execute the end-to-end deterministic video + audio pipeline."""
     if not project_path.exists():
@@ -337,6 +414,18 @@ def produce_video(
 
     project = json.loads(project_path.read_text(encoding="utf-8"))
     width, height, fps, target_lufs, scenes = validate_project(project)
+
+    selected_engine = str(engine or project.get("engine", "ffmpeg")).strip().lower()
+    if selected_engine not in VALID_ENGINES:
+        raise ValueError(
+            f"Unsupported engine '{selected_engine}'. Choose from: {list(VALID_ENGINES)}"
+        )
+
+    selected_style = str(style or project.get("style", "default")).strip().lower()
+    if selected_style not in VALID_STYLES:
+        raise ValueError(
+            f"Unsupported style '{selected_style}'. Choose from: {list(VALID_STYLES)}"
+        )
 
     ffmpeg_bin = shutil.which("ffmpeg")
     ffprobe_bin = shutil.which("ffprobe")
@@ -366,6 +455,8 @@ def produce_video(
 
     plan = {
         "mode": "dry_run" if dry_run else "execute",
+        "engine": selected_engine,
+        "style": selected_style,
         "project": str(project_path.resolve()),
         "output_mp4": str(output_path),
         "output_srt": str(srt_path),
@@ -387,6 +478,7 @@ def produce_video(
         tmp_dir = Path(td)
         scene_clips: list[Path] = []
         scene_wavs: list[Path] = []
+        scene_durations: list[float] = []
         srt_entries: list[str] = []
         cursor_s = 0.0
         warnings: list[str] = []
@@ -434,18 +526,20 @@ def produce_video(
             else:
                 dur = write_silence_wav(norm_wav, min_dur)
 
-            clip = render_scene_clip(
-                scene=scene,
-                index=idx,
-                duration_s=dur,
-                width=width,
-                height=height,
-                fps=fps,
-                font_path=font_path,
-                tmp_dir=tmp_dir,
-                ffmpeg_bin=ffmpeg_bin,
-            )
-            scene_clips.append(clip)
+            if selected_engine == "ffmpeg":
+                clip = render_scene_clip(
+                    scene=scene,
+                    index=idx,
+                    duration_s=dur,
+                    width=width,
+                    height=height,
+                    fps=fps,
+                    font_path=font_path,
+                    tmp_dir=tmp_dir,
+                    ffmpeg_bin=ffmpeg_bin,
+                )
+                scene_clips.append(clip)
+            scene_durations.append(dur)
             scene_wavs.append(norm_wav)
 
             if caption:
@@ -459,29 +553,45 @@ def produce_video(
         # Write sidecar SRT
         srt_path.write_text("\n".join(srt_entries), encoding="utf-8")
 
-        # Concat video clips
-        v_list = tmp_dir / "video_list.txt"
-        v_list.write_text(
-            "\n".join(f"file '{p.resolve().as_posix()}'" for p in scene_clips),
-            encoding="utf-8",
-        )
-        concat_v = tmp_dir / "concat_video.mp4"
-        run_cmd(
-            [
-                ffmpeg_bin,
-                "-y",
-                "-f",
-                "concat",
-                "-safe",
-                "0",
-                "-i",
-                str(v_list),
-                "-c",
-                "copy",
-                str(concat_v),
-            ],
-            timeout=180,
-        )
+        if selected_engine == "remotion":
+            props_data = build_remotion_props(
+                scenes, scene_durations, width, height, fps, style=selected_style
+            )
+            props_path = tmp_dir / "remotion_props.json"
+            props_path.write_text(
+                json.dumps(props_data, indent=2, ensure_ascii=False), encoding="utf-8"
+            )
+            concat_v = tmp_dir / "video_only.mp4"
+            render_remotion_video(
+                props_path=props_path,
+                out_path=concat_v,
+                cwd=DEFAULT_REMOTION_DIR,
+                timeout=900,
+            )
+        else:
+            # Concat video clips
+            v_list = tmp_dir / "video_list.txt"
+            v_list.write_text(
+                "\n".join(f"file '{p.resolve().as_posix()}'" for p in scene_clips),
+                encoding="utf-8",
+            )
+            concat_v = tmp_dir / "concat_video.mp4"
+            run_cmd(
+                [
+                    ffmpeg_bin,
+                    "-y",
+                    "-f",
+                    "concat",
+                    "-safe",
+                    "0",
+                    "-i",
+                    str(v_list),
+                    "-c",
+                    "copy",
+                    str(concat_v),
+                ],
+                timeout=180,
+            )
 
         # Concat audio clips
         a_list = tmp_dir / "audio_list.txt"
@@ -556,14 +666,23 @@ def produce_video(
 
         # Final web-ready mux (optional burned subtitles)
         mux_cmd = [ffmpeg_bin, "-y", "-i", str(concat_v), "-i", str(master_a)]
-        if burn_subtitles and srt_path.exists() and srt_path.stat().st_size > 0:
+        use_subtitles = burn_subtitles and srt_path.exists() and srt_path.stat().st_size > 0
+        if use_subtitles or selected_engine == "remotion":
+            # Re-encode: burn subtitles and/or force limited-range yuv420p
+            # (Remotion emits yuvj420p, which some players and platforms reject).
+            vf_filters = []
+            if use_subtitles:
+                vf_filters.append(f"subtitles='{escape_ffmpeg_filter_path(srt_path)}'")
+            vf_filters.append("format=yuv420p")
             mux_cmd += [
                 "-vf",
-                f"subtitles='{escape_ffmpeg_filter_path(srt_path)}'",
+                ",".join(vf_filters),
                 "-c:v",
                 "libx264",
                 "-pix_fmt",
                 "yuv420p",
+                "-color_range",
+                "tv",
                 "-preset",
                 "medium",
                 "-crf",
@@ -637,6 +756,18 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--overwrite", action="store_true", help="Allow overwriting existing output.")
     parser.add_argument("--dry-run", action="store_true", help="Validate and print plan without rendering.")
     parser.add_argument("--no-contact-sheet", action="store_true", help="Skip generating PNG contact sheet.")
+    parser.add_argument(
+        "--engine",
+        choices=VALID_ENGINES,
+        default=None,
+        help="Video rendering engine: ffmpeg (default) or remotion. Overrides project JSON.",
+    )
+    parser.add_argument(
+        "--style",
+        choices=VALID_STYLES,
+        default=None,
+        help="Visual style preset: default, flat-vector, or variety-captions. Overrides project JSON.",
+    )
     parser.add_argument("--json", action="store_true", dest="as_json", help="Emit structured JSON output.")
     args = parser.parse_args(argv)
 
@@ -647,6 +778,8 @@ def main(argv: list[str] | None = None) -> int:
             overwrite=args.overwrite,
             dry_run=args.dry_run,
             contact_sheet=not args.no_contact_sheet,
+            engine=args.engine,
+            style=args.style,
         )
     except Exception as exc:
         err = {"ok": False, "error": {"kind": type(exc).__name__, "message": str(exc)}}
