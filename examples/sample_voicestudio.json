@@ -1,0 +1,26 @@
+{
+  "title": "Sample VoiceStudio narration",
+  "engine": "ffmpeg",
+  "aspect_ratio": "9:16",
+  "fps": 30,
+  "target_lufs": -14.0,
+  "language": "es",
+  "voice": {
+    "engine": "voicestudio",
+    "voice_name": "default",
+    "language": "es",
+    "speed": 1.0
+  },
+  "music": { "path": "", "volume": 0.10 },
+  "burn_subtitles": false,
+  "scenes": [
+    {
+      "title": "VoiceStudio",
+      "text": "Narración neural local",
+      "narration": "Esta escena usa VoiceStudio como motor de voz local.",
+      "duration": 3.0,
+      "bg_color": "#0F172A",
+      "text_color": "#F8FAFC"
+    }
+  ]
+}

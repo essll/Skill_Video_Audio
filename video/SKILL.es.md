@@ -79,7 +79,7 @@ Sub-skill unificado para generar video y motion graphics mediante código. Conso
 
 ## Estilos Visuales
 
-Al renderizar mediante `scripts/produce_video.py` con `--engine remotion` (requiere **Node.js** y **Microsoft Edge** en `remotion-engine/`), elige un estilo con `--style {default,flat-vector,variety-captions}` o define `"style"` en el JSON del proyecto (la bandera CLI `--style` sobrescribe la clave del JSON; por defecto `"default"`). Todos los estilos integrados cumplen la política cero neón / sin *glassmorphism*.
+Al renderizar mediante `scripts/produce_video.py` con `--engine remotion` (requiere **Node.js** y **Microsoft Edge** en `remotion-engine/`), elige un estilo con `--style {default,flat-vector,variety-captions}` o define `"style"` en el JSON del proyecto (la bandera CLI `--style` sobrescribe la clave del JSON; por defecto `"default"`). Todos los estilos integrados cumplen la política cero neón / sin *glassmorphism*. Para explainers con TTS neural Kokoro y canvas sincronizado por palabra, usa `--engine explainroo` y el adaptador [`explainroo-bridge/`](../explainroo-bridge/README.md) (requiere `npx`; pide permiso antes de `explainroo doctor --fetch`). Para MP4 determinista en HTML (sin React), usa `--engine hyperframes` y [`hyperframes-bridge/`](../hyperframes-bridge/README.md) (`npx hyperframes`; Node ≥ 22.19).
 
 ## Dependencias y Notas para Windows/PowerShell
 

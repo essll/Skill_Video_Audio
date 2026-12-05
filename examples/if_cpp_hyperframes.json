@@ -1,0 +1,41 @@
+{
+  "title": "if en C++ (HyperFrames)",
+  "engine": "hyperframes",
+  "aspect_ratio": "9:16",
+  "fps": 30,
+  "target_lufs": -14.0,
+  "voice": {
+    "engine": "sapi",
+    "rate": 0,
+    "voice_name": "Helena",
+    "pitch_factor": 0.94
+  },
+  "music": { "path": "", "volume": 0.10 },
+  "burn_subtitles": false,
+  "scenes": [
+    {
+      "title": "if en C++",
+      "text": "Tomar decisiones en tu código",
+      "narration": "Hoy vas a aprender a tomar decisiones en C++ con la sentencia if.",
+      "duration": 3.0,
+      "bg_color": "#0F172A",
+      "text_color": "#F8FAFC"
+    },
+    {
+      "title": "Sintaxis básica",
+      "text": "if (condición) {\n    // código\n}",
+      "narration": "Escribes if, una condición entre paréntesis, y el bloque entre llaves.",
+      "duration": 4.0,
+      "bg_color": "#1E293B",
+      "text_color": "#38BDF8"
+    },
+    {
+      "title": "Práctica",
+      "text": "Escribe tus propios if\ny sigue el canal",
+      "narration": "Ahora te toca a ti. Escribe tus propios ejemplos con if.",
+      "duration": 3.0,
+      "bg_color": "#0F172A",
+      "text_color": "#F8FAFC"
+    }
+  ]
+}

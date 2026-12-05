@@ -28,6 +28,9 @@ PORTABLE_ITEMS = [
     "scripts",
     "examples",
     "remotion-engine",
+    "explainroo-bridge",
+    "hyperframes-bridge",
+    "voicestudio-bridge",
 ]
 
 

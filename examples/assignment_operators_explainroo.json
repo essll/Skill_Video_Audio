@@ -1,0 +1,57 @@
+{
+  "title": "Operadores de asignación en C++",
+  "engine": "explainroo",
+  "language": "es",
+  "aspect_ratio": "9:16",
+  "fps": 30,
+  "target_lufs": -14.0,
+  "voice": {
+    "engine": "kokoro",
+    "voice_name": "ef_dora"
+  },
+  "explainroo": {
+    "theme": "studio",
+    "watermark": false,
+    "captions": "auto",
+    "target_seconds": 60
+  },
+  "burn_subtitles": false,
+  "scenes": [
+    {
+      "title": "OPERADORES DE ASIGNACIÓN EN C++",
+      "text": "",
+      "narration": "¿Sabías que cada programa necesita guardar información? Para eso existen los operadores de asignación.",
+      "duration": 8.0
+    },
+    {
+      "title": "x ahora vale 10",
+      "text": "int x;\nx = 10;",
+      "narration": "El operador más utilizado es el signo igual. Sirve para guardar un valor dentro de una variable.",
+      "duration": 10.0
+    },
+    {
+      "title": "Operadores compuestos",
+      "text": "x += 3;\nx -= 2;\nx *= 4;\nx /= 2;\nx %= 7;",
+      "narration": "También existen operadores compuestos que permiten escribir menos código.",
+      "duration": 17.0
+    },
+    {
+      "title": "Mismo resultado, menos código",
+      "text": "x += 3;\n\n// Equivale a\nx = x + 3;",
+      "narration": "Por ejemplo, x más igual tres es lo mismo que escribir x igual a x más tres.",
+      "duration": 13.0
+    },
+    {
+      "title": "ERROR COMÚN",
+      "text": "if (a = 3)",
+      "narration": "Mucho cuidado con este error muy común entre principiantes.",
+      "duration": 8.0
+    },
+    {
+      "title": "COMPARACIÓN CORRECTA",
+      "text": "if (a == 3)\n\nSígueme para más programación en C++",
+      "narration": "Para comparar valores debes utilizar doble signo igual.",
+      "duration": 4.0
+    }
+  ]
+}

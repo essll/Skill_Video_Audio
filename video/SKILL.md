@@ -79,7 +79,7 @@ Unified sub-skill for generating videos and motion graphics programmatically. Co
 
 ## Visual Styles
 
-When rendering via `scripts/produce_video.py` with `--engine remotion` (requires **Node.js** and **Microsoft Edge** in `remotion-engine/`), select a preset with `--style {default,flat-vector,variety-captions}` or set `"style"` in the project JSON (the CLI `--style` flag overrides the JSON key; default is `"default"`). All built-in styles enforce the zero-neon / no-glassmorphism policy.
+When rendering via `scripts/produce_video.py` with `--engine remotion` (requires **Node.js** and **Microsoft Edge** in `remotion-engine/`), select a preset with `--style {default,flat-vector,variety-captions}` or set `"style"` in the project JSON (the CLI `--style` flag overrides the JSON key; default is `"default"`). All built-in styles enforce the zero-neon / no-glassmorphism policy. For Kokoro neural TTS + word-timed canvas explainers, use `--engine explainroo` and the [`explainroo-bridge/`](../explainroo-bridge/README.md) adapter (requires `npx`; ask before `explainroo doctor --fetch`). For HTML-native deterministic MP4 (no React), use `--engine hyperframes` and [`hyperframes-bridge/`](../hyperframes-bridge/README.md) (`npx hyperframes`; Node ≥ 22.19).
 
 ## Dependencies & Windows/PowerShell Notes
 

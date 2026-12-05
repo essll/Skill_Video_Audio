@@ -27,14 +27,26 @@ Skill_Video_Audio/
 │   └── SKILL.es.md            # Miniaturas, ImageMagick 2D, Blender 3D y QA de artefactos (Español)
 ├── examples/
 │   ├── sample_video.json      # Minimal web-ready video + audio project example
-│   └── if_cpp_reel.json       # 6-scene Spanish C++ `if` reel (9:16, Helena SAPI, pitch_factor 0.94)
+│   ├── if_cpp_reel.json       # 6-scene Spanish C++ `if` reel (9:16, Helena SAPI, pitch_factor 0.94)
+│   ├── assignment_operators_reel.json         # Assignment operators reel (Remotion/flat-vector)
+│   └── assignment_operators_explainroo.json   # Same topic wired for `--engine explainroo`
 ├── remotion-engine/           # Remotion video frame renderer (Edge) for `--engine remotion`
 │   ├── package.json           # Pinned Remotion + React + TypeScript dependencies
 │   ├── remotion.config.ts     # Microsoft Edge browser config (`SKILL_VA_BROWSER` override)
 │   ├── README.md              # Bilingual usage notes for the Remotion target
 │   └── src/                   # `index.ts`, `Root.tsx`, `Reel.tsx`
+├── explainroo-bridge/         # Adapter for `--engine explainroo` (npx explainroo, Kokoro TTS)
+│   ├── README.md              # Setup, JSON extras, and agent notes
+│   └── AGENTS.md              # When to use explainroo vs Remotion/FFmpeg
+├── hyperframes-bridge/        # Adapter for `--engine hyperframes` (HTML→MP4 via npx)
+│   ├── README.md
+│   └── AGENTS.md
+├── voicestudio-bridge/        # Local VoiceStudio TTS/API bridge (app on :3900)
+│   ├── README.md
+│   └── AGENTS.md
 ├── scripts/
 │   ├── produce_video.py       # Self-contained MP4 + audio (-14 LUFS) + SRT + QA producer
+│   ├── voicestudio_client.py  # VoiceStudio health + speak helper
 │   ├── install_skill.py       # Portable installer for Cursor / any Agent Skills host
 │   ├── doctor.py              # Unified preflight for runtimes & optional sibling skills
 │   ├── check_parity.py        # Bilingual parity validator (5 SKILL.md <-> SKILL.es.md pairs)
@@ -44,7 +56,10 @@ Skill_Video_Audio/
     ├── test_check_parity.py   # Unit tests for check_parity.py
     ├── test_verify_all.py     # Unit tests for verify_all.py
     ├── test_produce_video.py  # Unit & real E2E render tests for produce_video.py
-    └── test_remotion_engine.py # Unit & integration tests for Remotion engine
+    ├── test_remotion_engine.py # Unit & integration tests for Remotion engine
+    ├── test_explainroo_bridge.py # Unit tests for explainroo JSON → project adapter
+    ├── test_hyperframes_bridge.py # Unit tests for HyperFrames HTML adapter
+    └── test_voicestudio_client.py # Unit tests for VoiceStudio HTTP client
 ```
 
 ---
@@ -116,6 +131,34 @@ python -m unittest discover -s tests -v
 #### Remotion engine (Edge) / Motor Remotion (Edge)
 - **EN:** `produce_video.py` also supports `--engine remotion` (or `"engine": "remotion"` in the project JSON) to render video frames with Remotion + Microsoft Edge (requires **Node.js** and **Microsoft Edge**) while keeping the same SAPI TTS, `-14 LUFS` loudness normalization, SRT, and MP4 mux pipeline.
 - **ES:** `produce_video.py` también admite `--engine remotion` (o `"engine": "remotion"` en el JSON del proyecto) para renderizar cuadros de video con Remotion + Microsoft Edge (requiere **Node.js** y **Microsoft Edge**) manteniendo intacto el pipeline de TTS SAPI, normalización `-14 LUFS`, SRT y mux MP4.
+
+#### explainroo engine (Kokoro) / Motor explainroo (Kokoro)
+- **EN:** `--engine explainroo` converts the skill JSON into an explainroo project (`script.md` + `scenes.js` + `video.json`) and runs `npx --yes explainroo voice/render`. Adds local Kokoro TTS (Spanish), Whisper word timing, auto music/SFX, and canvas scenes. See `explainroo-bridge/README.md`. Ask before downloading models (`npx --yes explainroo doctor --fetch --language es`). Spanish also needs **espeak-ng**.
+- **ES:** `--engine explainroo` convierte el JSON del skill en un proyecto explainroo (`script.md` + `scenes.js` + `video.json`) y ejecuta `npx --yes explainroo voice/render`. Aporta TTS Kokoro local (español), timing Whisper por palabra, música/SFX y escenas canvas. Ver `explainroo-bridge/README.md`. Pide permiso antes de descargar modelos (`npx --yes explainroo doctor --fetch --language es`). El español también necesita **espeak-ng**.
+```powershell
+# Dry-run (no download, no render)
+python scripts/produce_video.py examples/assignment_operators_explainroo.json -o out/assignment_explainroo.mp4 --engine explainroo --dry-run --json
+
+# After user approves model download:
+# npx --yes explainroo doctor --fetch --language es
+# python scripts/produce_video.py examples/assignment_operators_explainroo.json -o out/assignment_explainroo.mp4 --engine explainroo --overwrite
+```
+
+#### HyperFrames engine (HTML) / Motor HyperFrames (HTML)
+- **EN:** `--engine hyperframes` builds an `index.html` composition and runs `npx hyperframes render` for video frames, then muxes with the skill's TTS/`-14 LUFS` pipeline (same pattern as Remotion). Requires Node.js ≥ 22.19. See `hyperframes-bridge/README.md`.
+- **ES:** `--engine hyperframes` genera una composición `index.html` y ejecuta `npx hyperframes render` para los cuadros, luego hace mux con el TTS/`-14 LUFS` del skill (mismo patrón que Remotion). Requiere Node.js ≥ 22.19. Ver `hyperframes-bridge/README.md`.
+```powershell
+python scripts/produce_video.py examples/if_cpp_hyperframes.json -o out/if_cpp_hyperframes.mp4 --engine hyperframes --dry-run --json
+```
+
+#### VoiceStudio TTS / TTS VoiceStudio
+- **EN:** Set `"voice": { "engine": "voicestudio", "voice_name": "default", "language": "es" }`. Requires the VoiceStudio desktop app open on `:3900` (AGPL-3.0). Helper: `python scripts/voicestudio_client.py health --json`. Cloning needs consent.
+- **ES:** Define `"voice": { "engine": "voicestudio", "voice_name": "default", "language": "es" }`. Requiere la app VoiceStudio abierta en `:3900` (AGPL-3.0). Ayuda: `python scripts/voicestudio_client.py health --json`. La clonación exige consentimiento.
+```powershell
+python scripts/voicestudio_client.py health --json
+python scripts/produce_video.py examples/sample_voicestudio.json -o out/sample_vs.mp4 --dry-run --json
+```
+
 
 #### Visual styles
 - Use `--style {default,flat-vector,variety-captions}` with `--engine remotion`, or set `"style"` in the project JSON (the CLI `--style` flag overrides the JSON key; default is `"default"`).

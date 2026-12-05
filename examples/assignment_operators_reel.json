@@ -1,0 +1,68 @@
+{
+  "title": "Operadores de asignación en C++",
+  "aspect_ratio": "9:16",
+  "fps": 30,
+  "target_lufs": -14.0,
+  "style": "flat-vector",
+  "voice": {
+    "engine": "sapi",
+    "rate": 1,
+    "voice_name": "Helena",
+    "pitch_factor": 0.88
+  },
+  "music": {
+    "path": "",
+    "volume": 0.10
+  },
+  "burn_subtitles": false,
+  "scenes": [
+    {
+      "title": "OPERADORES DE ASIGNACIÓN EN C++",
+      "text": "",
+      "narration": "¿Sabías que cada programa necesita guardar información? Para eso existen los operadores de asignación.",
+      "duration": 8.0,
+      "bg_color": "#0F172A",
+      "text_color": "#F8FAFC"
+    },
+    {
+      "title": "x ahora vale 10",
+      "text": "int x;\nx = 10;",
+      "narration": "El operador más utilizado es el signo igual. Sirve para guardar un valor dentro de una variable.",
+      "duration": 10.0,
+      "bg_color": "#0F172A",
+      "text_color": "#38BDF8"
+    },
+    {
+      "title": "Operadores compuestos",
+      "text": "x += 3;   // suma y asigna\nx -= 2;   // resta y asigna\nx *= 4;   // multiplica y asigna\nx /= 2;   // divide y asigna\nx %= 7;   // módulo y asigna",
+      "narration": "También existen operadores compuestos que permiten escribir menos código.",
+      "duration": 17.0,
+      "bg_color": "#0F172A",
+      "text_color": "#FB923C"
+    },
+    {
+      "title": "Mismo resultado, menos código",
+      "text": "x += 3;\n\n// Equivale a\nx = x + 3;",
+      "narration": "Por ejemplo, x más igual tres es lo mismo que escribir x igual a x más tres.",
+      "duration": 13.0,
+      "bg_color": "#1E293B",
+      "text_color": "#FB923C"
+    },
+    {
+      "title": "ERROR COMÚN",
+      "text": "if (a = 3)",
+      "narration": "Mucho cuidado con este error muy común entre principiantes.",
+      "duration": 8.0,
+      "bg_color": "#1E293B",
+      "text_color": "#F87171"
+    },
+    {
+      "title": "COMPARACIÓN CORRECTA",
+      "text": "if (a == 3)\n\nSígueme para más programación en C++",
+      "narration": "Para comparar valores debes utilizar doble signo igual.",
+      "duration": 4.0,
+      "bg_color": "#0F172A",
+      "text_color": "#38BDF8"
+    }
+  ]
+}
