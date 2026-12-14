@@ -1,6 +1,6 @@
 ---
 name: skill-video-audio
-description: Skill orquestador maestro para creación de video, producción de audio, edición de video y renderización de imágenes/3D/artefactos de forma local y determinista. Enruta solicitudes hacia cuatro sub-skills especializados (video, audio, video-editing, image-rendering) aplicando un flujo estricto de sondeo -> plan/simulación -> ejecución -> verificación, salidas no destructivas, control visual con hojas de contacto y compatibilidad con Windows/PowerShell. Úsese siempre que una tarea involucre generar, editar, transcribir, doblar, etalonar, subtitular o renderizar video, audio, miniaturas, activos 2D/3D o entregables multimedia complementarios.
+description: Skill orquestador maestro para creación de video, producción de audio, edición de video, renderización de imágenes/3D/artefactos y guiones educativos (guion-video) de forma local y determinista. Enruta solicitudes hacia cinco sub-skills especializados (video, audio, video-editing, image-rendering, guion-video) aplicando un flujo estricto de sondeo -> plan/simulación -> ejecución -> verificación, salidas no destructivas, control visual con hojas de contacto y compatibilidad con Windows/PowerShell. Úsese siempre que una tarea involucre generar, editar, transcribir, doblar, etalonar, subtitular, guionar vídeos educativos desde URL/texto o renderizar video, audio, miniaturas, activos 2D/3D o entregables multimedia complementarios.
 ---
 
 # Skill de Video y Audio (`skill-video-audio`)
@@ -13,6 +13,7 @@ Enruta cada solicitud al sub-skill más específico que posea la capacidad. Para
 
 | Dominio | Sub-Skill (ES / EN) | Capacidades Principales |
 |---|---|---|
+| **Guiones Educativos (URL/Texto)** | [`guion-video/SKILL.es.md`](guion-video/SKILL.es.md) / [`guion-video/SKILL.md`](guion-video/SKILL.md) | Guiones bilingües de vídeo educativo desde URL o texto (`/Guion_Video_Url`, `/Guion_Video_Txt`): storyboard, escenas de código (VS Light), SEO/E-E-A-T, SRT, TTS, claridad anti-slop, carpeta `Produccion_out/<slug>/` y QA `verify_output`. Flujo completo en [`guion-video/WORKFLOW.md`](guion-video/WORKFLOW.md). |
 | **Creación de Video y Motion Graphics** | [`video/SKILL.es.md`](video/SKILL.es.md) / [`video/SKILL.md`](video/SKILL.md) | Placas/stingers HTML a video (HyperFrames), motion graphics basados en mediciones sobre metraje real (Remotion + FFmpeg), motion graphics de nivel broadcast con crítico visual independiente (Remotion), cortos artísticos dirigidos en código (Lemo-Opuscar), automatización rápida de videos cortos con IA (MoneyPrinterTurbo), orquestación gobernada de producción (Video Production Agent). |
 | **Producción de Audio y Voz** | [`audio/SKILL.es.md`](audio/SKILL.es.md) / [`audio/SKILL.md`](audio/SKILL.md) | Sondeo de medios y análisis de silencio/sonoridad/VAD, transcripción ASR local y alineación por palabra, diarización anónima de hablantes, limpieza de voz (bleed-reduce, dereverb, isolate), narración/doblaje/audiodescripción TTS, biblioteca y generación de BGM/SFX, mezcla determinista/ducking/automix y masterización EBU R128, además de plugins de automezcla para OBS (`model_600`), suite C++17 CLAP/VST3/AU (`sw-audio`), DAW vocal para covers (`voicebooth`) y variante de audio `ffmpeg-skill_IA`. |
 | **Edición de Video y Postproducción** | [`video-editing/SKILL.es.md`](video-editing/SKILL.es.md) / [`video-editing/SKILL.md`](video-editing/SKILL.md) | Ediciones rápidas con FFmpeg y plantillas de plataforma (`ffmpeg-skill` / variante `ffmpeg-skill_IA`), grafos tipados de edición, etalonaje HDR a SDR y LUT/ACES, validación/traducción/incrustación/muxing de subtítulos, sincronización de diapositivas y capítulos, intercambio ida y vuelta con Premiere/Resolve (OTIO/FCP7/EDL), edición gobernada multipaso y grafo experimental GPU en Rust/wgpu (`onchip`). |
@@ -20,10 +21,11 @@ Enruta cada solicitud al sub-skill más específico que posea la capacidad. Para
 
 ### Reglas de Encadenamiento entre Dominios
 
-1. **Medir antes de mutar**: Ejecuta `audio/` (`media-analysis`, `transcription`, `diarization`) antes de cortar, subtitular o sincronizar motion graphics.
-2. **Editar y corregir color antes de motion/subtítulos**: Conforma VFR/HDR (`video-editing/`) antes de enviar metraje a Remotion (`video/`). Incrusta subtítulos solo *después* del recorte/reencuadre final de relación de aspecto.
-3. **Preparar pistas de audio antes del muxing final**: Limpia la voz (`voice-enhance`) -> genera/elige BGM y SFX (`sound-design`) -> mezcla, aplica ducking y masteriza sonoridad (`audio-production`) -> une con la imagen (`video-editing/`).
-4. **Verificar entregables antes de decir "Listo"**: Ejecuta comprobaciones de plataforma/presupuesto + control visual (`look` / hojas de contacto) + recibos de `artifacts-skill` para guiones, créditos o presentaciones complementarias (`image-rendering/`).
+1. **Guion antes de render (educativo)**: Ejecuta `guion-video/` primero cuando el brief sea URL/texto → paquete educativo YouTube/curso; luego pasa escenas a `video/` / `produce_video.py` / HyperFrames.
+2. **Medir antes de mutar**: Ejecuta `audio/` (`media-analysis`, `transcription`, `diarization`) antes de cortar, subtitular o sincronizar motion graphics.
+3. **Editar y corregir color antes de motion/subtítulos**: Conforma VFR/HDR (`video-editing/`) antes de enviar metraje a Remotion (`video/`). Incrusta subtítulos solo *después* del recorte/reencuadre final de relación de aspecto.
+4. **Preparar pistas de audio antes del muxing final**: Limpia la voz (`voice-enhance`) -> genera/elige BGM y SFX (`sound-design`) -> mezcla, aplica ducking y masteriza sonoridad (`audio-production`) -> une con la imagen (`video-editing/`).
+5. **Verificar entregables antes de decir "Listo"**: Ejecuta comprobaciones de plataforma/presupuesto + control visual (`look` / hojas de contacto / `guion-video/pipeline/verify_output.py`) + recibos de `artifacts-skill` para guiones, créditos o presentaciones complementarias (`image-rendering/`).
 
 ## Principios Deterministas Compartidos
 

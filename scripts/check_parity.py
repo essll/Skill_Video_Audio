@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Bilingual parity validator for Skill_Video_Audio (SKILL.md <-> SKILL.es.md).
 
-Validates all 5 EN/ES pairs (root, video/, audio/, video-editing/, image-rendering/):
+Validates all 6 EN/ES pairs (root, video/, audio/, video-editing/, image-rendering/, guion-video/):
 - Both files exist and are valid UTF-8.
 - YAML frontmatter exists in both and `name` matches.
 - Heading count and heading levels (#, ##, ###, ...) match between EN and ES.
@@ -32,6 +32,7 @@ PAIRS: list[tuple[str, str, str]] = [
     ("audio", "audio/SKILL.md", "audio/SKILL.es.md"),
     ("video-editing", "video-editing/SKILL.md", "video-editing/SKILL.es.md"),
     ("image-rendering", "image-rendering/SKILL.md", "image-rendering/SKILL.es.md"),
+    ("guion-video", "guion-video/SKILL.md", "guion-video/SKILL.es.md"),
 ]
 
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.+?)\s*$")

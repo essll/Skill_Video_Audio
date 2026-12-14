@@ -1,6 +1,6 @@
 ---
 name: skill-video-audio
-description: Master orchestrator skill for local-first, deterministic video creation, audio production, video editing, and image/3D/artifact rendering. Routes requests across four specialized sub-skills (video, audio, video-editing, image-rendering) while enforcing a strict probe -> plan/dry-run -> execute -> verify workflow, non-destructive outputs, visual QA, and Windows/PowerShell compatibility. Use whenever a task involves generating, editing, transcribing, dubbing, grading, captioning, or rendering video, audio, thumbnails, 2D/3D assets, or companion media deliverables.
+description: Master orchestrator skill for local-first, deterministic video creation, audio production, video editing, image/3D/artifact rendering, and educational script generation (guion-video). Routes requests across five specialized sub-skills (video, audio, video-editing, image-rendering, guion-video) while enforcing a strict probe -> plan/dry-run -> execute -> verify workflow, non-destructive outputs, visual QA, and Windows/PowerShell compatibility. Use whenever a task involves generating, editing, transcribing, dubbing, grading, captioning, scripting educational videos from URL/text, or rendering video, audio, thumbnails, 2D/3D assets, or companion media deliverables.
 ---
 
 # Skill Video & Audio (`skill-video-audio`)
@@ -13,6 +13,7 @@ Route every request to the narrowest sub-skill that owns the capability. For mul
 
 | Domain | Sub-Skill (EN / ES) | Primary Capabilities |
 |---|---|---|
+| **Educational Scripts (URL/Text)** | [`guion-video/SKILL.md`](guion-video/SKILL.md) / [`guion-video/SKILL.es.md`](guion-video/SKILL.es.md) | Bilingual educational video scripts from URL or text (`/Guion_Video_Url`, `/Guion_Video_Txt`): storyboard, code scenes (VS Light), SEO/E-E-A-T, SRT, TTS, anti-slop clarity, `Produccion_out/<slug>/` layout, and `verify_output` QA. Full workflow in [`guion-video/WORKFLOW.md`](guion-video/WORKFLOW.md). |
 | **Video Creation & Motion Graphics** | [`video/SKILL.md`](video/SKILL.md) / [`video/SKILL.es.md`](video/SKILL.es.md) | HTML-to-video slates/stingers (HyperFrames), data-driven motion graphics over footage (Remotion + FFmpeg), broadcast motion graphics with visual critic gate (Remotion), code-directed artistic films (Lemo-Opuscar), AI short-form automation (MoneyPrinterTurbo), governed production orchestration (Video Production Agent). |
 | **Audio Production & Speech** | [`audio/SKILL.md`](audio/SKILL.md) / [`audio/SKILL.es.md`](audio/SKILL.es.md) | Media probing & silence/loudness/VAD analysis, local ASR transcription & word alignment, anonymous speaker diarization, speech cleanup (bleed-reduce, dereverb, isolate), TTS narration/dubbing/audio description, BGM/SFX library & generation, deterministic mixing/ducking/automix & EBU R128 mastering, plus companion OBS auto-mix plugins (`model_600`), C++17 CLAP/VST3/AU plugins (`sw-audio`), vocal cover DAW (`voicebooth`), and `ffmpeg-skill_IA` audio variant. |
 | **Video Editing & Post-Production** | [`video-editing/SKILL.md`](video-editing/SKILL.md) / [`video-editing/SKILL.es.md`](video-editing/SKILL.es.md) | Fast FFmpeg edits & platform templates (`ffmpeg-skill` / `ffmpeg-skill_IA` variant), typed edit operation graphs, HDR-to-SDR & LUT/ACES color grading, subtitle validation/translation/burn/mux, lecture slide-sync & chaptering, Premiere/Resolve NLE round-trip interchange (OTIO/FCP7/EDL), governed multi-step editing, and experimental Rust/wgpu GPU filter graph (`onchip`). |
@@ -20,10 +21,11 @@ Route every request to the narrowest sub-skill that owns the capability. For mul
 
 ### Cross-Domain Chaining Rules
 
-1. **Measure before mutating**: Run `audio/` (`media-analysis`, `transcription`, `diarization`) before cutting, captioning, or syncing motion graphics.
-2. **Edit & grade before motion/captions**: Conform VFR/HDR (`video-editing/`) before sending footage to Remotion (`video/`). Burn captions only *after* final aspect-ratio crop/reframe.
-3. **Prepare audio stems before final mux**: Clean speech (`voice-enhance`) -> generate/pick BGM & SFX (`sound-design`) -> mix, duck, and master loudness (`audio-production`) -> mux under picture (`video-editing/`).
-4. **Verify deliverables before reporting "Done"**: Run platform/budget checks + visual QA (`look` / contact sheets) + `artifacts-skill` receipts for companion scripts, credits, or decks (`image-rendering/`).
+1. **Script before render (educational)**: Run `guion-video/` first when the brief is URL/text → educational YouTube/course package; then hand scenes to `video/` / `produce_video.py` / HyperFrames.
+2. **Measure before mutating**: Run `audio/` (`media-analysis`, `transcription`, `diarization`) before cutting, captioning, or syncing motion graphics.
+3. **Edit & grade before motion/captions**: Conform VFR/HDR (`video-editing/`) before sending footage to Remotion (`video/`). Burn captions only *after* final aspect-ratio crop/reframe.
+4. **Prepare audio stems before final mux**: Clean speech (`voice-enhance`) -> generate/pick BGM & SFX (`sound-design`) -> mix, duck, and master loudness (`audio-production`) -> mux under picture (`video-editing/`).
+5. **Verify deliverables before reporting "Done"**: Run platform/budget checks + visual QA (`look` / contact sheets / `guion-video/pipeline/verify_output.py`) + `artifacts-skill` receipts for companion scripts, credits, or decks (`image-rendering/`).
 
 ## Shared Deterministic Principles
 
